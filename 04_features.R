@@ -51,7 +51,7 @@ draft_round,
     yards_per_game   = rec_yards / games,
     targets_per_game = targets / games,
     tds_per_game     = rec_tds / games,
-    epa_per_game   = rec_epa / games,
+    epa_per_game     = rec_epa / games,
     undrafted        = is.na(draft_round),  # TRUE if didnt get drafted
     draft_round      = coalesce(draft_round, 8L) #NA becomes 8
   ) |>

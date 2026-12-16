@@ -29,3 +29,14 @@ signed and cut a lot. this cut the contract count in half.
 - Features use the two seasons before signing, as per-game rates, so missed
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
+
+## Future Improvements
+- Use snap counts instead of games, so partial games don't pull down per-game
+rates.
+
+## Findings so far
+- A linear model on WR stats explains about 58% of the variation in pay
+- yards per game, tds per game, years of experience and draft round are the 
+strongest predictors.
+- Draft round still pays: at the same production, each later draft round is
+worth about 0.15% of the cap less per year
