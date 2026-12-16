@@ -12,3 +12,20 @@ the most underpaid to most overpaid, so I can find good steals.
 ## Data
 Free public data from nflverse ('nflreadr'): OverTheCap contracts and player
 season stats.
+
+## Data decisions
+- Target: 'apy_cap_pct' (average pay per year as a share of the salary cap)
+contracts from different years are comparable as the salary cap grows
+- Modern era only (2015+) older years were barely tracked
+- Veteran contracts only: rookie deals are set by draft slot not performance
+- Each contract uses stats from the seasons before it was signed to avoid
+leakage
+- Stats are not filtered by position because the stats data gives a player one
+position label for his whole career (dropped players like Cordarrelle Patterson)
+- Version 1 is limited to WR, and drops contracts with no stats in past 2 seasons
+they are mostly minimum salary anyway
+- One contrac per player per year (Largest), since a lot of depth guys are
+signed and cut a lot. this cut the contract count in half.
+- Features use the two seasons before signing, as per-game rates, so missed
+games don't project bad play.
+- Undrafted players get draft round 8 and 'undrafted' flag

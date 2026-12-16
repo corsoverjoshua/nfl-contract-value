@@ -1,0 +1,73 @@
+#Turn raw stats into model features, one row per contract
+
+library(dplyr)
+
+# Rebuild wr_contracts and recieving_stats by running 03
+
+source("03_player_stats.R")
+
+#One contract per player per year
+## When a player signs different deals in 1 year (cut and re-signed), keep 
+## biggest one
+
+wr_contracts_clean <- wr_contracts |>
+  group_by(gsis_id, year_signed) |>
+  slice_max(apy, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+nrow(wr_contracts_clean)
+
+# Combine the two seasons before each contract
+
+two_season_stats <- wr_contracts_clean |>
+  select(gsis_id, year_signed) |>
+  inner_join(receiving_stats, by = c("gsis_id" =
+"player_id"),
+             relationship = "many-to-many") |>
+  filter(season >= year_signed - 2,
+         season <= year_signed - 1) |>
+  group_by(gsis_id, year_signed) |>
+  summarise(
+    seasons_played = n(),
+    games      = sum(games),
+    targets    = sum(targets),
+    receptions = sum(receptions),
+    rec_yards  = sum(receiving_yards),
+    rec_tds    = sum(receiving_tds),
+    rec_epa    = sum(receiving_epa, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Build modeling table with per-game rates
+
+wr_features <- wr_contracts_clean |>
+  select(player, team, year_signed, gsis_id, draft_year,
+draft_round,
+         apy_cap_pct) |>
+  inner_join(two_season_stats, by = c("gsis_id", 
+"year_signed")) |>
+  mutate(
+    years_exp        = year_signed - draft_year,
+    yards_per_game   = rec_yards / games,
+    targets_per_game = targets / games,
+    tds_per_game     = rec_tds / games,
+    epa_per_game   = rec_epa / games,
+    undrafted        = is.na(draft_round),  # TRUE if didnt get drafted
+    draft_round      = coalesce(draft_round, 8L) #NA becomes 8
+  ) |>
+  filter(!is.na(years_exp))
+
+nrow(wr_features)
+summary(wr_features)
+
+library(ggplot2)
+
+ggplot(wr_features, aes(x = yards_per_game, y = apy_cap_pct)) +
+  geom_point(alpha = 0.3) + # alpha = transparency, overlapping dots show density
+  geom_smooth(method = "loess") +     # a trend line through the dots
+  labs(title = "Do productive WRs get paid more?",
+       x = "receiving yards per game (prior 2 seasons)",
+       y = "Contract APY as % of cap")
+
+dir.create("data", showWarnings = FALSE)    #make a data folder
+saveRDS(wr_features, "data/wr_features.rds") #save table to file
