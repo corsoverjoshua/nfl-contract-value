@@ -32,6 +32,9 @@ games don't project bad play.
 - Traded and waiver players are listed by OTC under every team ("NYG/CLE").
 The app uses the signing team and 10 waiver-claim contracts done by hand on
 Over the Cap.
+- OTC years counts only new years on extentions, so the end is the last real
+season in the cap history, void years are excluded. Used Davante Adams to spot
+check this. 
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest

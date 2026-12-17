@@ -66,6 +66,33 @@ contract_status <- raw |>
   ungroup() |>
   select(gsis_id, year_signed, years, is_active)
 
+wr_value <- wr_value |>
+  left_join(contract_status, by = c("gsis_id", "year_signed")) |>
+  mutate(through = year_signed + years - 1)
+
+# Real contract end for active deals. OTC' `years` count only the new years on
+# an extension, and void years carry place holder salary that doesn't count on
+# cap. a season is real if cap number includes base salary
+contract_ends <- raw |>
+  filter(position == "WR", is_active, !is.na(gsis_id)) |>
+  distinct(gsis_id, .keep_all = TRUE) |>
+  select(gsis_id, season_history) |>
+  unnest(season_history, names_sep = "_") |>
+  filter(season_history_year != "Total") |>
+  mutate(season = as.integer(season_history_year)) |>
+  filter(season_history_base_salary > 0, season_history_cap_number >=
+           season_history_base_salary - 0.01 | 
+           season_history_base_salary < 10) |>
+  group_by(gsis_id) |>
+  summarise(contract_end = max(season), .groups = "drop")
+
+wr_value <- wr_value |>
+  left_join(contract_ends, by = "gsis_id") |>
+  mutate(through = if_else(is_active & !is.na(contract_end),
+                           as.numeric(contract_end),
+through)) |>
+  select(-contract_end)
+
 # Current team: the team in the player's most recent OTC season.
 # Need current contracts, since a traded player's deal is on new team cap.
 current_teams <- raw |>
@@ -82,10 +109,6 @@ current_teams <- raw |>
 wr_value <- wr_value |>
   left_join(current_teams, by = c("gsis_id"))
 
-wr_value <- wr_value |>
-  left_join(contract_status, by = c("gsis_id", "year_signed")) |>
-  mutate(through = year_signed + years - 1)
-
 manual_teams <- tribble(
   ~gsis_id, ~year_signed, ~manual_team,
   "00-0031339", 2019, "Steelers", # Donte Moncrief
@@ -98,6 +121,9 @@ manual_teams <- tribble(
   "00-0033069", 2019, "Eagles", # Braxton Miller
   "00-0031187", 2016, "Dolphins", # Robert Herron
   "00-0032841", 2018, "Saints", # Paul Turner
+  "00-0031327", 2016, "Chargers", # Kevin Norwood
+  "00-0038647", 2026, "Raiders", # Ronnie Bell
+  "00-0032250", 2016, "Seahawks", # Kasen Williams
   )
 
 wr_value <- wr_value |>
@@ -109,6 +135,8 @@ wr_value <- wr_value |>
     position = "WR"
   ) |>
   select(-signing_team, -manual_team)
+
+stopifnot(!any(grepl("/", wr_value$team)))
 
 saveRDS(wr_value, "app/data/wr_value.rds") # copy shiny app reads
 saveRDS(wr_value, "data/wr_value.rds") # main copy for project 
