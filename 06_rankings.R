@@ -57,6 +57,19 @@ signing_teams <- raw |>
   filter(season_history_year == as.character(year_signed)) |>
   distinct(gsis_id, year_signed, signing_team = season_history_team)
 
+# Contract length and status, for the app's "current contracts" filter
+# Keep the largest contract per player per year
+contract_status <- raw |>
+  filter(position == "WR", !is.na(gsis_id)) |>
+  group_by(gsis_id, year_signed) |>
+  slice_max(apy, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  select(gsis_id, year_signed, years, is_active)
+
+wr_value <- wr_value |>
+  left_join(contract_status, by = c("gsis_id", "year_signed")) |>
+  mutate(through = year_signed + years - 1)
+
 manual_teams <- tribble(
   ~gsis_id, ~year_signed, ~manual_team,
   "00-0031339", 2019, "Steelers", # Donte Moncrief

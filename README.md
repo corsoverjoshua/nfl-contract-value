@@ -87,9 +87,19 @@ rates.
 WR1, produced like WR3"
 - Tier contracts by percent gap as well as dollars.
 - Show uncertainty
+- Upcoming free agents (expiring rookie contracts)
 
 ## App (in progress)
-`app/app.R` is a Shiny app that displays the WR contract with a value tier. It 
-reads `app/data/wr_value.rds`, which `06_rankings.R` saves with a `position` 
-column so new positions can be added later.
+`app/app.R` is a Shiny app with two views:
+- Team view: pick a team to see its WR contracts, most overpaid first for 
+re-sign decisions.
+- Position view: pick a position to see contracts league-wide, underpaid first
+for finding free agency steals.
+- A "Show only current contracts" box limits both views to deals that are still
+active and run through the current season.
+
+Drop down choices are built from the data, so new teams or positions appear 
+without changing the app code. It reads `app/data/wr_value.rds`, made by
+`06_rankings.R`.
+
 Run it: open `app/app.R` in RStudio and click Run App
