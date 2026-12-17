@@ -22,8 +22,11 @@ position_choices <- sort(unique(contracts$position))
 # Turns any set of contracts into the table output
 show_table <- function(df) {
   df |>
-    mutate(value_gap_m = round(value_gap_m, 1),Signed = as.integer(year_signed),
-           Through = as.integer(through)) |>
+    mutate(
+      value_gap_m = round(value_gap_m, 1),
+      year_signed = as.character(year_signed),
+      through = as.character(through)
+    ) |>
     select(
       Player = player,
       Team = team,
