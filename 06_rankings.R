@@ -4,6 +4,7 @@ library(dplyr)
 library(ranger)
 library(tidyr)
 library(nflreadr)
+source("R/contract_helpers.R")
 
 features <- c("yards_per_game", "targets_per_game", "tds_per_game", 
               "epa_per_game", "years_exp", "draft_round", "undrafted", 
@@ -73,18 +74,7 @@ wr_value <- wr_value |>
 # Real contract end for active deals. OTC' `years` count only the new years on
 # an extension, and void years carry place holder salary that doesn't count on
 # cap. a season is real if cap number includes base salary
-contract_ends <- raw |>
-  filter(position == "WR", is_active, !is.na(gsis_id)) |>
-  distinct(gsis_id, .keep_all = TRUE) |>
-  select(gsis_id, season_history) |>
-  unnest(season_history, names_sep = "_") |>
-  filter(season_history_year != "Total") |>
-  mutate(season = as.integer(season_history_year)) |>
-  filter(season_history_base_salary > 0, season_history_cap_number >=
-           season_history_base_salary - 0.01 | 
-           season_history_base_salary < 10) |>
-  group_by(gsis_id) |>
-  summarise(contract_end = max(season), .groups = "drop")
+contract_ends <- wr_contract_ends(raw)
 
 wr_value <- wr_value |>
   left_join(contract_ends, by = "gsis_id") |>
