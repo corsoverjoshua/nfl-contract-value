@@ -32,9 +32,14 @@ games don't project bad play.
 - Traded and waiver players are listed by OTC under every team ("NYG/CLE").
 The app uses the signing team and 10 waiver-claim contracts done by hand on
 Over the Cap.
-- OTC years counts only new years on extentions, so the end is the last real
+- OTC years counts only new years on extensions, so the end is the last real
 season in the cap history, void years are excluded. Used Davante Adams to spot
 check this. 
+- Feature building is one shared function (`R/feature_helpers.R`) used for both
+training and projection, so new players get exactly the same features. Verified
+identical to the original code with `all.equal`.
+- `06` stops with an error if any contract still lists more than one team, since
+OTC can edit old records when it refreshes.
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest
@@ -51,6 +56,11 @@ the minimum
 - Most WR contracts are fairly priced at 72% with 1,679 contracts. Overpays
 skew big (131 big vs 82 regular) because pay has no limit, while underpays can
 be capped and are also less likely for a player to sign.
+- Projected 2027 WR market: top deals around 11.7% of the cap. Puka Nacua 
+projects at the top (~12% of the cap).
+- Parker Washington projects about Rashee Rice despite having similar per-game
+production, mainly because the availability (26 vs 18 games played) which
+matches scouting intuition.
 
 ### Results: random forest on the test set (contracts signed 2024 to 2026)
 | Version | Change | MAE | RMSE | vs. baseline |
@@ -81,6 +91,8 @@ player's salary for depth production or vice versa.
 upside or decline
 - No data on injuries, special teams values or QB quality
 - Errors are bigger on expensive contracts, so gaps on stars are less certain
+- Projections for players coming off rookie deals extrapolate from a model
+trained on veteran contracts, so they are less certain.
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
@@ -90,22 +102,25 @@ rates.
 WR1, produced like WR3"
 - Tier contracts by percent gap as well as dollars.
 - Show uncertainty
-- Upcoming free agents (expiring rookie contracts)
+- Move market formula and 0.03 hybrid rule into shared functions
+- Click a player to see his photo and past season stats and teams.
+- Team salary cap chart: cap used and whats left, by position.
 
 ## App (in progress)
-`app/app.R` is a Shiny app with two views:
+`app/app.R` is a Shiny app with three views:
 - Team view: pick a team to see its WR contracts, most overpaid first for 
 re-sign decisions.
 - Position view: pick a position to see contracts league-wide, underpaid first
 for finding free agency steals.
-- A "Show only current contracts" box limits both views to deals that are still
-active and run through the current season.
-- With current contracts on, deals are listed under the player's current team. 
-A traded player's contract counts on the new team's cap and with it off, under 
-the team that made the deal.
+- Upcoming free agents: WRs whose deals end after this season (vet and rookie),
+with current pay next to the model projected next contract.
 
-Drop down choices are built from the data, so new teams or positions appear 
-without changing the app code. It reads `app/data/wr_value.rds`, made by
-`06_rankings.R`.
+Team and Position view have a "Show only current contracts" box. With it on,
+deals are listed under the player's current team; with it off, under the team
+that signed the deal. Dollars are at the 2025 cap ($279.2M)
 
-Run it: open `app/app.R` in RStudio and click Run App
+Players without enough recent games to project are listed as "No projection"
+rather than not showing up.
+
+Run it: run `06_rankings.R` and `07_projections.R`, then open `app/app.R` and
+click Run App.
