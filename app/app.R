@@ -7,6 +7,7 @@ current_season <- 2026
 team_cap <- readRDS("data/team_cap.rds")
 cap_total <- 301.2
 other_label <- "Dead money, cap space and other"
+team_cap_players <- readRDS("data/team_cap_players.rds")
 
 # Load data once, when app starts
 contracts <- readRDS("data/wr_value.rds") |>
@@ -86,7 +87,9 @@ ui <- fluidPage(
       "Team cap",
       selectInput("cap_team", "Pick a team", choices = team_choices),
       textOutput("cap_summary"),
-      plotlyOutput("cap_chart")
+      plotlyOutput("cap_chart"),
+      h4(textOutput("cap_group_title")),
+      tableOutput("cap_players")
     )
   )
 )
@@ -142,6 +145,12 @@ server <- function(input, output, session) {
             sum(tc$cap_m[tc$pos_group == other_label]))
   })
   
+  # The position group the user last clicked on the cap chart
+  cap_group <- reactive({
+    click <- event_data("plotly_click", source = "cap")
+    if (is.null(click)) NULL else click$customdata
+  })
+  
   output$cap_chart <- renderPlotly({
     groups <- team_cap |>
       filter(team == input$cap_team, pos_group != other_label) |>
@@ -155,6 +164,10 @@ server <- function(input, output, session) {
       ) |>
       mutate(hover = paste0("<b>", pos_group, ": $",
                             sprintf("%.1f", total), "M</b><br>", detail))
+    
+    groups$bar_color <- if (is.null(cap_group()))
+      "#257de0" else
+        ifelse(groups$pos_group == cap_group(), "#257de0", "#c9ced6")
    
      plot_ly(
        groups, 
@@ -162,15 +175,37 @@ server <- function(input, output, session) {
        y = ~reorder(pos_group, total),
        type = "bar",
        orientation = "h",
-       marker = list(color = "#257de0"),
+       marker = list(color = groups$bar_color),
+       customdata = ~pos_group,
+       source = "cap",
        hovertext = ~hover,
        hoverinfo = "text"
      ) |>
        layout(
          xaxis = list(title = "Cap dollars on active contracts ($M)"),
-         yaxis = list(title = "")
+         yaxis = list(title = "") |>
+           event_register("plotly_click")
        )
   })
+  
+  output$cap_group_title <- renderText({
+    if (is.null(cap_group())) "Click a bar to see the players in that group"
+    else paste(input$cap_team, cap_group(), "contracts in", current_season)
+  })
+  
+  output$cap_players <- renderTable({
+    req(cap_group())
+    # Current WR verdicts, one per player, sit next to cap hit
+    verdicts <- keep_current(contracts) |>
+      distinct(gsis_id, .keep_all = TRUE) |>
+      select(gsis_id, verdict, value_gap_m)
+    
+    team_cap_players |>
+      filter(team == input$cap_team, pos_group == cap_group()) |>
+      left_join(verdicts, by = "gsis_id") |>
+      select(Player = player, Pos = position, `Cap hit ($M)` = cap_m,
+             Verdict = verdict, `Gap ($M)` = value_gap_m)
+  }, digits = 2, na = "")
 }
 
 shinyApp(ui, server)
