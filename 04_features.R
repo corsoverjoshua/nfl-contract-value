@@ -28,6 +28,10 @@ two_season_stats <- wr_contracts_clean |>
          season <= year_signed - 1) |>
   group_by(gsis_id, year_signed) |>
   summarise(
+    #most recent season to capture trajectory
+    #Must come first because later lines override games 
+    last_games = sum(games[season == year_signed - 1]),
+    last_yards = sum(receiving_yards[season == year_signed - 1]),
     seasons_played = n(),
     games      = sum(games),
     targets    = sum(targets),
@@ -38,14 +42,17 @@ two_season_stats <- wr_contracts_clean |>
     .groups = "drop"
   )
 
+#Birth dates come from players table
+players <- load_players() |>
+  select(gsis_id, birth_date)
+
 # Build modeling table with per-game rates
 
 wr_features <- wr_contracts_clean |>
   select(player, team, year_signed, gsis_id, draft_year,
-draft_round,
-         apy_cap_pct) |>
-  inner_join(two_season_stats, by = c("gsis_id", 
-"year_signed")) |>
+draft_round, apy_cap_pct) |>
+  inner_join(two_season_stats, by = c("gsis_id", "year_signed")) |>
+  left_join(players, by = "gsis_id") |>
   mutate(
     years_exp        = year_signed - draft_year,
     yards_per_game   = rec_yards / games,
@@ -53,9 +60,15 @@ draft_round,
     tds_per_game     = rec_tds / games,
     epa_per_game     = rec_epa / games,
     undrafted        = is.na(draft_round),  # TRUE if didnt get drafted
-    draft_round      = coalesce(draft_round, 8L) #NA becomes 8
+    draft_round      = coalesce(draft_round, 8L), #NA becomes 8
+    #Trajectory
+    last_season_ypg  = if_else(last_games > 0, last_yards / last_games, 0),
+    yards_trend      = last_season_ypg - yards_per_game,
+    # + riding, - declining
+    age              = year_signed - as.integer(substr(as.character(birth_date),
+                                                       1, 4))
   ) |>
-  filter(!is.na(years_exp))
+  filter(!is.na(years_exp), !is.na(age))
 
 nrow(wr_features)
 summary(wr_features)

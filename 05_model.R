@@ -4,6 +4,15 @@ library(dplyr)
 library(ranger)
 library(tidyr)
 
+#The feature list lives in one place and every model will use it
+features <- c("yards_per_game", "targets_per_game", "tds_per_game", 
+              "epa_per_game", "years_exp", "draft_round", "undrafted", 
+              "seasons_played", "last_season_ypg", "last_games",
+              "age")
+
+f_pay <- reformulate(features, response = "apy_cap_pct")
+f_log_pay <- reformulate(features, response = "log(apy_cap_pct)")
+
 wr_features <- readRDS("data/wr_features.rds")
 
 # Train on past, test on most recent
@@ -22,10 +31,7 @@ baseline_pred <- mean(train$apy_cap_pct)
 baseline_pred
 
 # Model 1 : linear regression
-lm1 <- lm(apy_cap_pct ~ yards_per_game + targets_per_game + tds_per_game +
-            epa_per_game + years_exp + draft_round + undrafted + seasons_played,
-          data = train)
-
+lm1 <- lm(f_pay, data = train)
 summary(lm1)
 
 # Predict pay for the test contracts
@@ -43,9 +49,7 @@ rmse <- function(actual, pred) sqrt(mean((actual - pred)^2))
 sum(test$pred_lm1 < 0)
 
 # Model 2: same features, but predict log(pay) instead of pay
-lm2 <- lm(log(apy_cap_pct) ~ yards_per_game + targets_per_game + tds_per_game +
-            epa_per_game + years_exp + draft_round + undrafted + seasons_played,
-          data = train)
+lm2 <- lm(f_log_pay, data = train)
 
 # exp() undoes log(), turns the predictions back into a cap %
 test <- test |>
@@ -55,10 +59,7 @@ sum(test$pred_lm2 < 0)
 
 # Model 3: Random Forest
 set.seed(42) #fixed seed makes results repeatable
-rf1 <- ranger(apy_cap_pct ~ yards_per_game + targets_per_game + tds_per_game +
-                epa_per_game + years_exp + draft_round + undrafted +
-                seasons_played,
-              data = train, num.trees = 500, importance = "permutation")
+rf1 <- ranger(f_pay, data = train, num.trees = 500, importance = "permutation")
 
 test <- test |>
   mutate(pred_rf = predict(rf1, data = test)$predictions)

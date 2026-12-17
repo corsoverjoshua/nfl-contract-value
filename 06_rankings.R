@@ -3,14 +3,18 @@
 library(dplyr)
 library(ranger)
 
+features <- c("yards_per_game", "targets_per_game", "tds_per_game", 
+              "epa_per_game", "years_exp", "draft_round", "undrafted", 
+              "seasons_played", "last_season_ypg", "last_games",
+              "age")
+
+f_pay <- reformulate(features, response = "apy_cap_pct")
+
 wr_features <- readRDS("data/wr_features.rds")
 
 #Final model: same as rf1, trained on all contracts
 set.seed(42)
-rf_final <- ranger(apy_cap_pct ~ yards_per_game + targets_per_game + 
-                     tds_per_game + epa_per_game + years_exp + draft_round +
-                     undrafted + seasons_played,
-                   data = wr_features, num.trees = 500)
+rf_final <- ranger(f_pay, data = wr_features, num.trees = 500)
 
 #Out of bag prediction: each contract scored by trees that never saw it
 wr_value <- wr_features |>
