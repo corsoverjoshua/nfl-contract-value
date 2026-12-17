@@ -40,6 +40,9 @@ training and projection, so new players get exactly the same features. Verified
 identical to the original code with `all.equal`.
 - `06` stops with an error if any contract still lists more than one team, since
 OTC can edit old records when it refreshes.
+- the 11 position groups broken down, grouped some into O-line, special teams, 
+and added FB to RB. I did this to limit the amount of bars on the chart to make
+it cleaner. The cap is $301.2M for 2026.
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest
@@ -93,6 +96,9 @@ upside or decline
 - Errors are bigger on expensive contracts, so gaps on stars are less certain
 - Projections for players coming off rookie deals extrapolate from a model
 trained on veteran contracts, so they are less certain.
+- OverTheCap data does not have dead money. Cut or traded players disappear
+from their old team's 2026 numbers (ex: Tyreek Hill). So the gray is labeled
+"Dead money, cap space and other" instead of acting like the split is known.
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
@@ -114,6 +120,8 @@ re-sign decisions.
 for finding free agency steals.
 - Upcoming free agents: WRs whose deals end after this season (vet and rookie),
 with current pay next to the model projected next contract.
+- A Team cp tab that shows a team's 2026 cap by position group, with a hover
+breakdown for the combined groups (O-line, RB/FB, special teams).
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
@@ -122,5 +130,5 @@ that signed the deal. Dollars are at the 2025 cap ($279.2M)
 Players without enough recent games to project are listed as "No projection"
 rather than not showing up.
 
-Run it: run `06_rankings.R` and `07_projections.R`, then open `app/app.R` and
-click Run App.
+Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, then open 
+`app/app.R` and click Run App.

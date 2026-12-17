@@ -1,7 +1,12 @@
 library(shiny)
 library(dplyr)
+library(ggplot2)
+library(plotly)
 
 current_season <- 2026
+team_cap <- readRDS("data/team_cap.rds")
+cap_total <- 301.2
+other_label <- "Dead money, cap space and other"
 
 # Load data once, when app starts
 contracts <- readRDS("data/wr_value.rds") |>
@@ -76,6 +81,12 @@ ui <- fluidPage(
                     to project",
                     value = FALSE),
       tableOutput("fa_table")
+    ),
+    tabPanel(
+      "Team cap",
+      selectInput("cap_team", "Pick a team", choices = team_choices),
+      textOutput("cap_summary"),
+      plotlyOutput("cap_chart")
     )
   )
 )
@@ -115,11 +126,50 @@ server <- function(input, output, session) {
         projected = if_else(is.na(projected_m), "No projection",
                             sprintf("%.1f", projected_m)),
         proj_pct = if_else(is.na(projected_cap_pct), "",
-                           sprintf("%.f%%", projected_cap_pct * 100))
+                           sprintf("%.1f%%", projected_cap_pct * 100))
       ) |>
       select(Player = player, Team = current_team, Pos = position, Deal = deal,
              `Current ($M)` = current, `Projected ($M)` = projected,
              `Projected (% of cap)` = proj_pct)
+  })
+  
+  output$cap_summary <- renderText({
+    tc <- team_cap |> filter(team == input$cap_team)
+    sprintf("2026 cap: $%.1fM | Active contracts: $%.1fM | %s: $%.1fM",
+            cap_total,
+            sum(tc$cap_m[tc$pos_group != other_label]),
+            other_label,
+            sum(tc$cap_m[tc$pos_group == other_label]))
+  })
+  
+  output$cap_chart <- renderPlotly({
+    groups <- team_cap |>
+      filter(team == input$cap_team, pos_group != other_label) |>
+      arrange(desc(cap_m)) |>
+      group_by(pos_group) |>
+      summarise(
+        total = sum(cap_m),
+        detail = if (n() > 1) paste0(position, ": $",
+                              sprintf("%.1f", cap_m), "M",collapse = "<br>")
+        else ""
+      ) |>
+      mutate(hover = paste0("<b>", pos_group, ": $",
+                            sprintf("%.1f", total), "M</b><br>", detail))
+   
+     plot_ly(
+       groups, 
+       x = ~total,
+       y = ~reorder(pos_group, total),
+       type = "bar",
+       orientation = "h",
+       marker = list(color = "#257de0"),
+       hovertext = ~hover,
+       hoverinfo = "text"
+     ) |>
+       layout(
+         xaxis = list(title = "Cap dollars on active contracts ($M)"),
+         yaxis = list(title = "")
+       )
   })
 }
 
