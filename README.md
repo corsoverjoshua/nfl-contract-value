@@ -62,3 +62,7 @@ upside or delcine
 rates.
 - Add a market feature from prior years top WR deals
 - Expand beyond WR to other positions
+
+## App (in progress)
+'app/app.R' is a Shiny app that displays the WR contract rankings. 
+Run it: open 'app/app.R' in RStudio and click Run App
