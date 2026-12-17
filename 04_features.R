@@ -47,6 +47,8 @@ players <- load_players() |>
   select(gsis_id, birth_date)
 
 # Build modeling table with per-game rates
+#Shrinkage: pad each player with k empty games so tiny samples cant look good
+k <- 4
 
 wr_features <- wr_contracts_clean |>
   select(player, team, year_signed, gsis_id, draft_year,
@@ -55,14 +57,14 @@ draft_round, apy_cap_pct) |>
   left_join(players, by = "gsis_id") |>
   mutate(
     years_exp        = year_signed - draft_year,
-    yards_per_game   = rec_yards / games,
-    targets_per_game = targets / games,
-    tds_per_game     = rec_tds / games,
-    epa_per_game     = rec_epa / games,
+    yards_per_game   = rec_yards / (games + k),
+    targets_per_game = targets / (games + k),
+    tds_per_game     = rec_tds / (games + k),
+    epa_per_game     = rec_epa / (games + k),
     undrafted        = is.na(draft_round),  # TRUE if didnt get drafted
     draft_round      = coalesce(draft_round, 8L), #NA becomes 8
     #Trajectory
-    last_season_ypg  = if_else(last_games > 0, last_yards / last_games, 0),
+    last_season_ypg  = last_yards / (last_games + k),
     yards_trend      = last_season_ypg - yards_per_game,
     # + riding, - declining
     age              = year_signed - as.integer(substr(as.character(birth_date),

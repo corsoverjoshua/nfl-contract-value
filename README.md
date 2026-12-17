@@ -10,8 +10,8 @@ fair pay, so I know who to re-sign and who to let walk.
 the most underpaid to most overpaid, so I can find good steals.
 
 ## Data
-Free public data from nflverse ('nflreadr'): OverTheCap contracts and player
-season stats.
+Free public data from nflverse ('nflreadr'): OverTheCap contracts, player
+season stats, and player bith dates.
 
 ## Data decisions
 - Target: 'apy_cap_pct' (average pay per year as a share of the salary cap)
@@ -30,28 +30,25 @@ signed and cut a lot. this cut the contract count in half.
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
 
+## Findings so far
+- Recent form matters most: last season's yards per game is strongest
+- Draft round still pays: at the same production, each later draft round is 
+worth about 0.15% of the cap space less per year
+- Age adds little once experience and recent production are known
+- Better features beat fancier models: v2 and v3 changed only the inputs
+
+### Results: random forest on the test set (contracts signed 2024 to 2026)
+| Version | Change | MAE | RMSE | vs. baseline |
+|---|---|---|---|---|
+| v1 | Two-season per-game stats | 0.0063 | 0.0121 | 60% better |
+| v2 | + recent form, age, availability | 0.0053 | 0.0103 | 66% better |
+| v3 | + shrinkage for small samples | 0.0049 | 0.0093 | 69% better |
+
+Baseline = predicting the average contract for everyone (MAE 0.0159).
+Random forest beat linear and log-linear regression in every version.
+
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
 rates.
-
-## Findings so far
-- A linear model on WR stats explains about 58% of the variation in pay
-- yards per game, tds per game, years of experience and draft round are the 
-strongest predictors.
-- Draft round still pays: at the same production, each later draft round is
-worth about 0.15% of the cap less per year
-- Random Forest is the best model: 60% lower error than the baseline on unseen
-2024-2026 contracts. It is still underpredicting star contracts by around 2.7%
-due to market growth of WRs
-
-### Model v1 results (test set: contracts signed 2024 to 2026)
-| Model | MAE | RMSE |
-|---|---|---|
-| Baseline (average) | 0.0159 | 0.0268 |
-| Linear regression | 0.0106 | 0.0162 |
-| Log-linear regression | 0.0080 | 0.0184 |
-| Random forest | 0.0063 | 0.0121 |
-
-Known v1 blind spot: rankings flag young players on second contracts as 
-"overpaid" and aging veterans as "underpaid", because the model only sees
-past production while teams pay for the future
+- Add a market feature from prior years top WR deals
+- Expand beyond WR to other positions
