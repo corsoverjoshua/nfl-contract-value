@@ -2,6 +2,8 @@
 
 library(dplyr)
 library(ranger)
+library(tidyr)
+library(nflreadr)
 
 features <- c("yards_per_game", "targets_per_game", "tds_per_game", 
               "epa_per_game", "years_exp", "draft_round", "undrafted", 
@@ -13,13 +15,13 @@ f_rel <- reformulate(features, response = "pay_vs_market")
 
 wr_features <- readRDS("data/wr_features.rds")
 
-#Final model: both forests, trained on all contracts
+# Final model: both forests, trained on all contracts
 set.seed(42)
 rf_final <- ranger(f_pay, data = wr_features, num.trees = 500)
 set.seed(42)
 rf_final_market <- ranger(f_rel, data = wr_features, num.trees = 500)
 
-#Out of bag prediction: both, comined with hybrid rules
+# Out of bag prediction: both, combined with hybrid rules
 wr_value <- wr_features |>
   mutate(
     pred_rf           = rf_final$predictions,
@@ -29,7 +31,7 @@ wr_value <- wr_features |>
     value_gap_m       = value_gap * 279.2 # in $M, at the 2025 cap ($279.2M)
   )
 
-#Most overpaid contracts signed 2024 or later
+# Most overpaid contracts signed 2024 or later
 wr_value |>
   filter(year_signed >= 2024) |>
   arrange(desc(value_gap)) |>
@@ -37,7 +39,7 @@ wr_value |>
          value_gap_m) |>
   head(10)
  
-#Most underpaid contracts signed 2024 or later
+# Most underpaid contracts signed 2024 or later
 wr_value |>
   filter(year_signed >= 2024) |>
   arrange(value_gap) |>
@@ -45,8 +47,39 @@ wr_value |>
          value_gap_m)|>
   head(10)
 
-wr_value <- wr_value |>
-  mutate(position = "WR")
+# Signing team for traded players (Lists every team "NYG/CLE")
+raw <- load_contracts()
 
-saveRDS(wr_value, "app/data/wr_value.rds")
-saveRDS(wr_value, "data/wr_value.rds") #the app will read this 
+signing_teams <- raw |>
+  filter(position == "WR", grepl("/", team)) |>
+  select(gsis_id, year_signed, season_history) |>
+  unnest(season_history, names_sep = "_") |>
+  filter(season_history_year == as.character(year_signed)) |>
+  distinct(gsis_id, year_signed, signing_team = season_history_team)
+
+manual_teams <- tribble(
+  ~gsis_id, ~year_signed, ~manual_team,
+  "00-0031339", 2019, "Steelers", # Donte Moncrief
+  "00-0025460", 2015, "Steelers", # Jacoby Jones
+  "00-0034132", 2022, "Cardinals", # Christian Blake
+  "00-0031310", 2017, "Jets", # Devin Street
+  "00-0036255", 2024, "Steelers", # Denzel Mims
+  "00-0032115", 2018, "Giants", # Kaelin Clay
+  "00-0032123", 2019, "Commanders", # Tre McBride
+  "00-0033069", 2019, "Eagles", # Braxton Miller
+  "00-0031187", 2016, "Dolphins", # Robert Herron
+  "00-0032841", 2018, "Saints", # Paul Turner
+  )
+
+wr_value <- wr_value |>
+  left_join(signing_teams, by = c("gsis_id", "year_signed")) |>
+  left_join(manual_teams, by = c("gsis_id", "year_signed")) |>
+  mutate(
+    signing_team = coalesce(signing_team, manual_team),
+    team = if_else(grepl("/", team) & !is.na(signing_team), signing_team, team),
+    position = "WR"
+  ) |>
+  select(-signing_team, -manual_team)
+
+saveRDS(wr_value, "app/data/wr_value.rds") # copy shiny app reads
+saveRDS(wr_value, "data/wr_value.rds") # main copy for project 

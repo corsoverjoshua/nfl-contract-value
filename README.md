@@ -42,6 +42,9 @@ prediction of stars. Bias went from -2.1% to around 0%
 - The Wr market is a barbell: the median vet deal is $0.84M, the 75th percentile
 $1.40M, the 90th $3.6M and 97$ 13.4M based on 2025 cap dollars. Most are near
 the minimum
+- Most WR contracts are fairly priced at 72% with 1,679 contracts. Overpays
+skew big (131 big vs 82 regular) because pay has no limit, while underpays can
+be capped and are also less likely for a player to sign.
 
 ### Results: random forest on the test set (contracts signed 2024 to 2026)
 | Version | Change | MAE | RMSE | vs. baseline |
@@ -83,5 +86,7 @@ WR1, produced like WR3"
 - Show uncertainty
 
 ## App (in progress)
-`app/app.R` is a Shiny app that displays the WR contract rankings. 
+`app/app.R` is a Shiny app that displays the WR contract with a value tier. It 
+reads `app/data/wr_value.rds`, which `06_rankings.R` saves with a `position` 
+column so new positions can be added later.
 Run it: open `app/app.R` in RStudio and click Run App

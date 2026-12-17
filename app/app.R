@@ -8,7 +8,7 @@ contracts <- readRDS("data/wr_value.rds") |>
       value_gap_m >= 1.25  ~ "Overpaid",
       value_gap_m > -1.25  ~ "Fair deal",
       value_gap_m > -3     ~ "Underpaid",
-      value_gap_m <= -3    ~ "Big bargain"
+      value_gap_m < -3    ~ "Big bargain"
     )
   )
 
@@ -19,7 +19,7 @@ ui <- fluidPage(
 )
 
 server <- function(input, output, session) {
-  output$contracts <- renderTable({
+  output$contracts <- renderTable(digits = 1, {
     contracts |>
       arrange(desc(value_gap_m)) |>
       head(20) |>
