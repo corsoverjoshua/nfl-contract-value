@@ -29,6 +29,9 @@ signed and cut a lot. this cut the contract count in half.
 - Features use the two seasons before signing, as per-game rates, so missed
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
+- Traded and waiver players are listed by OTC under every team ("NYG/CLE").
+The app uses the signing team and 10 waiver-claim contracts done by hand on
+Over the Cap.
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest
