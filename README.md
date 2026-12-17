@@ -43,3 +43,15 @@ worth about 0.15% of the cap less per year
 - Random Forest is the best model: 60% lower error than the baseline on unseen
 2024-2026 contracts. It is still underpredicting star contracts by around 2.7%
 due to market growth of WRs
+
+### Model v1 results (test set: contracts signed 2024 to 2026)
+| Model | MAE | RMSE |
+|---|---|---|
+| Baseline (average) | 0.0159 | 0.0268 |
+| Linear regression | 0.0106 | 0.0162 |
+| Log-linear regression | 0.0080 | 0.0184 |
+| Random forest | 0.0063 | 0.0121 |
+
+Known v1 blind spot: rankings flag young players on second contracts as 
+"overpaid" and aging veterans as "underpaid", because the model only sees
+past production while teams pay for the future
