@@ -22,6 +22,10 @@ rf_final <- ranger(f_pay, data = wr_features, num.trees = 500)
 set.seed(42)
 rf_final_market <- ranger(f_rel, data = wr_features, num.trees = 500)
 
+dir.create("models", showWarnings = FALSE)
+saveRDS(rf_final, "models/rf_final.rds")
+saveRDS(rf_final_market, "models/rf_final_market.rds")
+
 # Out of bag prediction: both, combined with hybrid rules
 wr_value <- wr_features |>
   mutate(
@@ -85,16 +89,7 @@ through)) |>
 
 # Current team: the team in the player's most recent OTC season.
 # Need current contracts, since a traded player's deal is on new team cap.
-current_teams <- raw |>
-  filter(position == "WR", !is.na(gsis_id)) |>
-  select(gsis_id, season_history) |>
-  unnest(season_history, names_sep = "_") |>
-  filter(season_history_year != "Total") |>
-  mutate(season = as.integer(season_history_year)) |>
-  group_by(gsis_id) |>
-  slice_max(season, n = 1, with_ties = FALSE) |>
-  ungroup() |>
-  select(gsis_id, current_team = season_history_team)
+current_teams <- wr_current_teams(raw)
 
 wr_value <- wr_value |>
   left_join(current_teams, by = c("gsis_id"))

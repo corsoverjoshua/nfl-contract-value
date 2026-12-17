@@ -1,8 +1,11 @@
 # Project next contracts for WRs whose deals end this season (vet and rookie)
-library(dtplyr)
+library(dplyr)
 library(tidyr)
 library(nflreadr)
+library(ranger)
 source("R/contract_helpers.R")
+source("03_player_stats.R") # receiving_stats now through 2026
+source("R/feature_helpers.R")
 
 current_season <- 2026
 raw <- load_contracts()
@@ -23,3 +26,57 @@ count(upcoming, rookie_deal)
 upcoming |> arrange(desc(apy)) |> select(player, team,
                                          year_signed, apy, rookie_deal) |> 
   head(15)
+
+players <- load_players() |>
+  select(gsis_id, birth_date)
+
+# Market level for next year signings
+# top 5 WR average is same as wr_market in 04
+top5 <- raw |>
+  filter(position == "WR", year_signed %in% c(current_season - 1, 
+                                              current_season)) |>
+  group_by(year_signed) |>
+  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
+
+wr_market_next <- tibble(year_signed = current_season + 1,
+                         market_prev = max(top5$top5_avg))
+
+#Their next contract would be next year, features use 2 seasons before that
+upcoming_features <- upcoming |>
+  mutate(year_signed = current_season + 1) |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round,
+         rookie_deal) |>
+  build_wr_features(receiving_stats, players, wr_market_next, k = 4)
+
+nrow(upcoming_features)
+wr_market_next
+
+rf_final <- readRDS("models/rf_final.rds")
+rf_final_market <- readRDS("models/rf_final_market.rds")
+
+projections <- upcoming_features |>
+  mutate(
+    pred_rf = predict(rf_final, data = upcoming_features)$predictions,
+    pred_rf_market = predict(rf_final_market, data = 
+                               upcoming_features)$predictions * market_prev,
+    projected_cap_pct = if_else(pred_rf >= 0.03, pred_rf_market, pred_rf),
+    projected_m = projected_cap_pct * 279.2
+  )
+
+projections |>
+arrange(desc(projected_m)) |>
+  select(player, rookie_deal, yards_per_game, age, projected_cap_pct, 
+         projected_m) |>
+  head(15)
+
+# For the app: every upcoming free agent, with a projection where there is data
+wr_upcoming <- upcoming |>
+  select(player, gsis_id, year_signed, apy_cap_pct, rookie_deal) |>
+  left_join(wr_current_teams(raw), by = "gsis_id") |>
+  left_join(projections |> select(gsis_id, yards_per_game, games,
+                                  projected_cap_pct, projected_m),
+            by = "gsis_id") |>
+  mutate(position = "WR")
+
+stopifnot(nrow(wr_upcoming) == nrow(upcoming))
+saveRDS(wr_upcoming, "app/data/wr_upcoming.rds")

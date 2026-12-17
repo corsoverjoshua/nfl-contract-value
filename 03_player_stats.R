@@ -3,7 +3,7 @@ library(dplyr)
 
 #Season totals for every player, regular season
 #2014 and on, 2015 contracts *based* on 2014 stats
-stats <- load_player_stats(seasons = 2014:2025,
+stats <- load_player_stats(seasons = 2014:2026,
 summary_level = "reg")
 
 dim(stats)

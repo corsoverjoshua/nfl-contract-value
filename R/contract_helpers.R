@@ -15,3 +15,18 @@ wr_contract_ends <- function(raw) {
     group_by(gsis_id) |>
     summarise(contract_end = max(season), .groups = "drop")
 }
+
+# Each WR current team: most recent OTC season
+wr_current_teams <- function(raw) {
+  raw |>
+    filter(position == "WR", !is.na(gsis_id)) |>
+    distinct(gsis_id, .keep_all = TRUE) |>
+    select(gsis_id, season_history) |>
+    unnest(season_history, names_sep = "_") |>
+    filter(season_history_year != "Total") |>
+    mutate(season = as.integer(season_history_year)) |>
+    group_by(gsis_id) |>
+    slice_max(season, n = 1, with_ties = FALSE) |>
+    ungroup() |>
+    select(gsis_id, current_team = season_history_team)
+}
