@@ -36,6 +36,9 @@ games don't project bad play.
 worth about 0.15% of the cap space less per year
 - Age adds little once experience and recent production are known
 - Better features beat fancier models: v2 and v3 changed only the inputs
+-The WR market reset in 2022-2024: the top deals jumped from 9% to 12-13% of
+the cap space. Modeling pay relative to the prior market took out the under
+prediction of stars. Bias went from -2.1% to around 0%
 
 ### Results: random forest on the test set (contracts signed 2024 to 2026)
 | Version | Change | MAE | RMSE | vs. baseline |
@@ -43,9 +46,16 @@ worth about 0.15% of the cap space less per year
 | v1 | Two-season per-game stats | 0.0063 | 0.0121 | 60% better |
 | v2 | + recent form, age, availability | 0.0053 | 0.0103 | 66% better |
 | v3 | + shrinkage for small samples | 0.0049 | 0.0093 | 69% better |
+| v4 | + market reset: hybrid of regular and market-relative forests 
+| 0.0046 | 0.0088 | 71% better |
 
 Baseline = predicting the average contract for everyone (MAE 0.0159).
 Random forest beat linear and log-linear regression in every version.
+
+## Known limitations
+-The model only sees paast production while teams pay for the future, cant price
+upside or delcine
+- No data on injuries, special teams values or QB quality
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game

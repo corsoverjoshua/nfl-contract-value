@@ -32,3 +32,17 @@ contracts_modern |>
     max    = max(apy_cap_pct)
   ) |>
   arrange(desc(p90))
+
+# Has the WR market reset? Average of the 5 biggest WR deals each year
+wr_market <- contracts_modern |>
+  filter(position == "WR") |>
+  group_by(year_signed) |>
+  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
+
+wr_market
+
+ggplot(wr_market, aes(x = year_signed, y = top5_avg)) +
+  geom_line() +
+  geom_point() +
+  labs(title = "The top of the WR market, by year signed",
+       x = "Year signed", y = "Average of top 5 WR deals (% of cap)")

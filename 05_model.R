@@ -12,6 +12,7 @@ features <- c("yards_per_game", "targets_per_game", "tds_per_game",
 
 f_pay <- reformulate(features, response = "apy_cap_pct")
 f_log_pay <- reformulate(features, response = "log(apy_cap_pct)")
+f_rel <- reformulate(features, response = "pay_vs_market")
 
 wr_features <- readRDS("data/wr_features.rds")
 
@@ -63,6 +64,19 @@ rf1 <- ranger(f_pay, data = train, num.trees = 500, importance = "permutation")
 
 test <- test |>
   mutate(pred_rf = predict(rf1, data = test)$predictions)
+
+# Model 4: Random Forest on pay relative to the market, scaled back to cap %
+set.seed(42)
+rf2 <- ranger(f_rel, data = train, num.trees = 500)
+
+test <- test |>
+  mutate(pred_rf_market = predict(rf2, data = test)$predictions *
+           test$market_prev)
+
+#Model 5: hybrid. players the regular forest values at +3% of the cap negotiate
+#against the market, so use the market model for them
+test <- test |>
+  mutate(pred_hybrid = if_else(pred_rf >= 0.03, pred_rf_market, pred_rf))
 
 #Which features dud the forest rely on
 sort(rf1$variable.importance, decreasing = TRUE)

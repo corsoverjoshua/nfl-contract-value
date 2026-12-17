@@ -46,15 +46,27 @@ two_season_stats <- wr_contracts_clean |>
 players <- load_players() |>
   select(gsis_id, birth_date)
 
-# Build modeling table with per-game rates
+#Market level a GM could see at signing: highest top 5 wr after from the two
+#past years 
+wr_market <- contracts |>
+  filter(position == "WR", year_signed >= 2013) |>
+  group_by(year_signed) |>
+  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5])) |>
+  arrange(year_signed) |>
+  mutate(market_prev = pmax(lag(top5_avg, 1),
+lag(top5_avg, 2))) |>
+  select(year_signed, market_prev)
+
 #Shrinkage: pad each player with k empty games so tiny samples cant look good
 k <- 4
 
+# Build modeling table with per-game rates
 wr_features <- wr_contracts_clean |>
   select(player, team, year_signed, gsis_id, draft_year,
 draft_round, apy_cap_pct) |>
   inner_join(two_season_stats, by = c("gsis_id", "year_signed")) |>
   left_join(players, by = "gsis_id") |>
+  left_join(wr_market, by = "year_signed") |>
   mutate(
     years_exp        = year_signed - draft_year,
     yards_per_game   = rec_yards / (games + k),
@@ -68,7 +80,8 @@ draft_round, apy_cap_pct) |>
     yards_trend      = last_season_ypg - yards_per_game,
     # + riding, - declining
     age              = year_signed - as.integer(substr(as.character(birth_date),
-                                                       1, 4))
+                                                       1, 4)),
+    pay_vs_market    = apy_cap_pct / market_prev
   ) |>
   filter(!is.na(years_exp), !is.na(age))
 
