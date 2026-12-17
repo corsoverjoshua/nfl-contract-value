@@ -59,7 +59,8 @@ ui <- fluidPage(
 server <- function(input, output, session) {
   shown <- reactive({
     if (input$current_only) {
-      contracts |> filter(is_active, through >= current_season)
+      contracts |> filter(is_active, through >= current_season) |>
+        mutate(team = current_team)
     } else {
       contracts
     }

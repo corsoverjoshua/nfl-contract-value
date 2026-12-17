@@ -97,6 +97,9 @@ re-sign decisions.
 for finding free agency steals.
 - A "Show only current contracts" box limits both views to deals that are still
 active and run through the current season.
+- With current contracts on, deals are listed under the player's current team. 
+A traded player's contract counts on the new team's cap and with it off, under 
+the team that made the deal.
 
 Drop down choices are built from the data, so new teams or positions appear 
 without changing the app code. It reads `app/data/wr_value.rds`, made by

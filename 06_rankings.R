@@ -66,6 +66,22 @@ contract_status <- raw |>
   ungroup() |>
   select(gsis_id, year_signed, years, is_active)
 
+# Current team: the team in the player's most recent OTC season.
+# Need current contracts, since a traded player's deal is on new team cap.
+current_teams <- raw |>
+  filter(position == "WR", !is.na(gsis_id)) |>
+  select(gsis_id, season_history) |>
+  unnest(season_history, names_sep = "_") |>
+  filter(season_history_year != "Total") |>
+  mutate(season = as.integer(season_history_year)) |>
+  group_by(gsis_id) |>
+  slice_max(season, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  select(gsis_id, current_team = season_history_team)
+
+wr_value <- wr_value |>
+  left_join(current_teams, by = c("gsis_id"))
+
 wr_value <- wr_value |>
   left_join(contract_status, by = c("gsis_id", "year_signed")) |>
   mutate(through = year_signed + years - 1)
