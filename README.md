@@ -40,3 +40,6 @@ rates.
 strongest predictors.
 - Draft round still pays: at the same production, each later draft round is
 worth about 0.15% of the cap less per year
+- Random Forest is the best model: 60% lower error than the baseline on unseen
+2024-2026 contracts. It is still underpredicting star contracts by around 2.7%
+due to market growth of WRs
