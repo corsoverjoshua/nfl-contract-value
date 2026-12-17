@@ -10,11 +10,11 @@ fair pay, so I know who to re-sign and who to let walk.
 the most underpaid to most overpaid, so I can find good steals.
 
 ## Data
-Free public data from nflverse ('nflreadr'): OverTheCap contracts, player
-season stats, and player bith dates.
+Free public data from nflverse (`nflreadr`): OverTheCap contracts, player
+season stats, and player birth dates.
 
 ## Data decisions
-- Target: 'apy_cap_pct' (average pay per year as a share of the salary cap)
+- Target: `apy_cap_pct` (average pay per year as a share of the salary cap)
 contracts from different years are comparable as the salary cap grows
 - Modern era only (2015+) older years were barely tracked
 - Veteran contracts only: rookie deals are set by draft slot not performance
@@ -24,7 +24,7 @@ leakage
 position label for his whole career (dropped players like Cordarrelle Patterson)
 - Version 1 is limited to WR, and drops contracts with no stats in past 2 seasons
 they are mostly minimum salary anyway
-- One contrac per player per year (Largest), since a lot of depth guys are
+- One contract per player per year (Largest), since a lot of depth guys are
 signed and cut a lot. this cut the contract count in half.
 - Features use the two seasons before signing, as per-game rates, so missed
 games don't project bad play.
@@ -36,9 +36,12 @@ games don't project bad play.
 worth about 0.15% of the cap space less per year
 - Age adds little once experience and recent production are known
 - Better features beat fancier models: v2 and v3 changed only the inputs
--The WR market reset in 2022-2024: the top deals jumped from 9% to 12-13% of
+- The WR market reset in 2022-2024: the top deals jumped from 9% to 12-13% of
 the cap space. Modeling pay relative to the prior market took out the under
 prediction of stars. Bias went from -2.1% to around 0%
+- The Wr market is a barbell: the median vet deal is $0.84M, the 75th percentile
+$1.40M, the 90th $3.6M and 97$ 13.4M based on 2025 cap dollars. Most are near
+the minimum
 
 ### Results: random forest on the test set (contracts signed 2024 to 2026)
 | Version | Change | MAE | RMSE | vs. baseline |
@@ -46,23 +49,39 @@ prediction of stars. Bias went from -2.1% to around 0%
 | v1 | Two-season per-game stats | 0.0063 | 0.0121 | 60% better |
 | v2 | + recent form, age, availability | 0.0053 | 0.0103 | 66% better |
 | v3 | + shrinkage for small samples | 0.0049 | 0.0093 | 69% better |
-| v4 | + market reset: hybrid of regular and market-relative forests 
-| 0.0046 | 0.0088 | 71% better |
+| v4 | + market reset: hybrid of regular and market-relative forests | 0.0046 | 0.0088 | 71% better |
 
 Baseline = predicting the average contract for everyone (MAE 0.0159).
 Random forest beat linear and log-linear regression in every version.
 
+## Value tiers
+- Big bargain: $3M or more under
+- Underpaid: $1.25M to $3M under
+- Fair deal: within $1.25M
+- Overpaid: $1.25M to $3M over
+- Big Overpay: $3M or more over
+
+- These cut offs because the fair band (+-$1.25M) is the model's typical error.
+A smaller gap is within the model's error, so it can be over or under paid.
+Big (+-$3M) is around 1% of the cap, and around the price jump from a minimum
+salary depth WR to a top-10% veteran deal. A gap that big means paying a rotation
+player's salary for depth production or vice versa.
+
 ## Known limitations
--The model only sees paast production while teams pay for the future, cant price
-upside or delcine
+- The model only sees past production while teams pay for the future, can't price
+upside or decline
 - No data on injuries, special teams values or QB quality
+- Errors are bigger on expensive contracts, so gaps on stars are less certain
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
 rates.
-- Add a market feature from prior years top WR deals
-- Expand beyond WR to other positions
+- Expand beyond WR to other positions (app is built to accept new positions)
+- Define WR1/WR2/WR3 roles by player share of team targets. Can say "paid like a
+WR1, produced like WR3"
+- Tier contracts by percent gap as well as dollars.
+- Show uncertainty
 
 ## App (in progress)
-'app/app.R' is a Shiny app that displays the WR contract rankings. 
-Run it: open 'app/app.R' in RStudio and click Run App
+`app/app.R` is a Shiny app that displays the WR contract rankings. 
+Run it: open `app/app.R` in RStudio and click Run App

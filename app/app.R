@@ -1,7 +1,16 @@
 library(shiny)
 library(dplyr)
 
-wr_value <- readRDS("data/wr_value.rds")
+contracts <- readRDS("data/wr_value.rds") |>
+  mutate(
+    verdict = case_when(
+      value_gap_m >= 3     ~ "Big overpay",
+      value_gap_m >= 1.25  ~ "Overpaid",
+      value_gap_m > -1.25  ~ "Fair deal",
+      value_gap_m > -3     ~ "Underpaid",
+      value_gap_m <= -3    ~ "Big bargain"
+    )
+  )
 
 ui <- fluidPage(
   titlePanel("Fair Market: NFL Contract Value Model", 
@@ -11,10 +20,18 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
   output$contracts <- renderTable({
-    wr_value |>
-      select(player, team, year_signed, value_gap_m) |>
+    contracts |>
       arrange(desc(value_gap_m)) |>
-      head(20)
+      head(20) |>
+      mutate(value_gap_m = round(value_gap_m, 1)) |>
+      select(
+        Player = player,
+        Team = team,
+        Pos = position,
+        Signed = year_signed,
+        Verdict = verdict,
+        'Gap ($M)' = value_gap_m
+      )
   })
 }
 

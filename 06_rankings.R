@@ -45,4 +45,8 @@ wr_value |>
          value_gap_m)|>
   head(10)
 
+wr_value <- wr_value |>
+  mutate(position = "WR")
+
+saveRDS(wr_value, "app/data/wr_value.rds")
 saveRDS(wr_value, "data/wr_value.rds") #the app will read this 
