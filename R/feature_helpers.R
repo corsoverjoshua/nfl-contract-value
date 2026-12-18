@@ -1,5 +1,6 @@
-# Builds model features for WR contracts from the two seasons before.
-build_wr_features <- function(deals, receiving_stats, players, wr_market,
+# Builds model features for one positions contracts from the two seasons before.
+
+build_features <- function(deals, receiving_stats, players, market,
                               k = 4) {
   two_season_stats <- deals |>
     select(gsis_id, year_signed) |>
@@ -10,7 +11,7 @@ build_wr_features <- function(deals, receiving_stats, players, wr_market,
     group_by(gsis_id, year_signed) |>
     summarise(
       last_games     = sum(games[season == year_signed - 1]),
-      last_yards     = sum(receiving_yards[season == year_signed -1]),
+      last_yards     = sum(receiving_yards[season == year_signed - 1]),
       seasons_played = n(),
       games          = sum(games),
       targets        = sum(targets),
@@ -24,7 +25,7 @@ build_wr_features <- function(deals, receiving_stats, players, wr_market,
   deals |>
     inner_join(two_season_stats, by = c("gsis_id", "year_signed")) |>
     left_join(players, by = "gsis_id") |>
-    left_join(wr_market, by = "year_signed") |>
+    left_join(market, by = "year_signed") |>
     mutate(
       years_exp        = year_signed - draft_year,
       yards_per_game   = rec_yards / (games + k),
@@ -38,4 +39,10 @@ build_wr_features <- function(deals, receiving_stats, players, wr_market,
       age              = year_signed - 
         as.integer(substr(as.character(birth_date), 1, 4))) |>
     filter(!is.na(years_exp), !is.na(age))
+}
+
+# Old WR name kept so 04, 06 and 07 still run unchanged
+build_wr_features <- function(deals, receiving_stats, players, wr_market,
+                              k = 4) {
+  build_features(deals, receiving_stats, players, wr_market, k)
 }
