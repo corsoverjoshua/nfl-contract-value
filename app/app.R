@@ -106,13 +106,15 @@ ui <- fluidPage(
       "Upcoming free agents",
       p("WRs whose contracts end after the ", current_season, " season, with the
         model's projected next contract. ", "Dollars are at the 2025 salary cap
-        ($279.2M)."),
+        ($279.2M).", " A blank projection means not enough recent games to 
+        project."),
       selectInput("fa_position", "Pick a position",
                   choices = sort(unique(upcoming$position))),
       checkboxInput("fa_show_all", "Include players without enough recent games
                     to project",
                     value = FALSE),
-      tableOutput("fa_table")
+      DTOutput("fa_table"),
+      profileUI("fa_profile")
     ),
     tabPanel(
       "Team cap",
@@ -175,26 +177,34 @@ server <- function(input, output, session) {
   profileServer("pos_profile", position_player, player_seasons, 
                 keep_current(contracts))
   
-  output$fa_table <- renderTable({
+  fa_rows <- reactive({
     fa <- upcoming |> filter(position == input$fa_position)
-    if (!input$fa_show_all) {
-      fa <- fa |> filter(!is.na(projected_m))
+    if (!input$fa_show_all) { fa <- fa |>
+      filter(!is.na(projected_m))
     }
-    
-    fa |>
-      arrange(desc(projected_m)) |>
+    fa |> arrange(desc(projected_m))
+  })
+  
+  output$fa_table <- renderDT({
+    fa_rows() |>
       mutate(
         deal = if_else(rookie_deal, "Rookie", "Veteran"),
-        current = sprintf("%.1f", apy_cap_pct * cap_2025),
-        projected = if_else(is.na(projected_m), "No projection",
-                            sprintf("%.1f", projected_m)),
-        proj_pct = if_else(is.na(projected_cap_pct), "",
-                           sprintf("%.1f%%", projected_cap_pct * 100))
+        current = round(apy_cap_pct * cap_2025, 1),
+        projected = round(projected_m, 1),
+        proj_pct = round(projected_cap_pct * 100, 1)
       ) |>
       select(Player = player, Team = current_team, Pos = position, Deal = deal,
              `Current ($M)` = current, `Projected ($M)` = projected,
-             `Projected (% of cap)` = proj_pct)
+             `Projected (% of cap)` = proj_pct) |> clean_table()
   })
+  
+  fa_player <- reactive({
+    i <- input$fa_table_rows_selected
+    if (is.null(i)) NULL else fa_rows()[i, ]
+  })
+  
+  profileServer("fa_profile", fa_player, player_seasons, 
+                keep_current(contracts))
   
   output$cap_header <- renderUI(team_header(input$cap_team))
   
