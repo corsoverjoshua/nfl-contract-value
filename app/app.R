@@ -3,6 +3,7 @@ library(dplyr)
 library(ggplot2)
 library(plotly)
 library(DT)
+library(bslib)
 
 current_season <- 2026
 team_cap <- readRDS("data/team_cap.rds")
@@ -10,6 +11,7 @@ cap_total <- 301.2
 other_label <- "Dead money, cap space and other"
 team_cap_players <- readRDS("data/team_cap_players.rds")
 player_seasons <- readRDS("data/player_seasons.rds")
+teams <- readRDS("data/teams.rds")
 
 # Load data once, when app starts
 contracts <- readRDS("data/wr_value.rds") |>
@@ -49,6 +51,18 @@ show_table <- function(df) {
     )
 }
 
+# Team logo and name with a bar in the team color
+team_header <- function(team_name) {
+  t <- teams[teams$team == team_name, ]
+  div(
+    style = paste0("display:flex; align-items:center; gap:12px;",
+                   "border-bottom:4px solid ", t$color, ";",
+                   "padding-bottom:8px; margin:12px 0;"),
+    img(src = t$logo, height = 56),
+    h2(team_name, style = "margin:0;")
+  )
+}
+
 keep_current <- function(df) {
   df |>
     filter(is_active, through >= current_season) |>
@@ -56,12 +70,19 @@ keep_current <- function(df) {
 }
 
 ui <- fluidPage(
+  theme = bs_theme(
+    version = 5,
+    primary = "#257de0",
+    base_font = font_google("Inter"),
+    heading_font = font_google("Inter")
+  ),
   titlePanel("Fair Market: NFL Contract Value Model", 
              windowTitle = "Fair Market"),
   tabsetPanel(
     tabPanel(
       "Team view",
       selectInput("team", "Pick a team", choices = team_choices),
+      uiOutput("team_header"),
       checkboxInput("team_current", "Show only current contracts", 
                     value = TRUE),
       DTOutput("team_table"),
@@ -90,6 +111,7 @@ ui <- fluidPage(
     tabPanel(
       "Team cap",
       selectInput("cap_team", "Pick a team", choices = team_choices),
+      uiOutput("cap_header"),
       textOutput("cap_summary"),
       plotlyOutput("cap_chart"),
       actionButton("cap_clear", "Show all groups"),
@@ -104,6 +126,8 @@ ui <- fluidPage(
 server <- function(input, output, session) {
  # Team view: most overpaid first (re-sign decisions)
  # Team view rows in display order shared by table and profile
+  output$team_header <- renderUI(team_header(input$team))
+  
   team_rows <- reactive({
     df <- contracts
     if (input$team_current) df <- keep_current(df)
@@ -186,6 +210,8 @@ server <- function(input, output, session) {
              `Projected (% of cap)` = proj_pct)
   })
   
+  output$cap_header <- renderUI(team_header(input$cap_team))
+  
   output$cap_summary <- renderText({
     tc <- team_cap |> filter(team == input$cap_team)
     sprintf("2026 cap: $%.1fM | Active contracts: $%.1fM | %s: $%.1fM",
@@ -198,7 +224,7 @@ server <- function(input, output, session) {
  # The selected position group : NULL means no selection and every bar blue
   cap_group <- reactiveVal(NULL)
   # Clicking a bar selects it, and clicking the same bar clears it
-  observeEvent(event_data("plotly_click", source = "cap"),
+  observeEvent(suppressWarnings(event_data("plotly_click", source = "cap")),
   {
     clicked <- event_data("plotly_click", source = "cap")$customdata
     if (identical(clicked, cap_group())) cap_group(NULL)
@@ -222,9 +248,11 @@ server <- function(input, output, session) {
       mutate(hover = paste0("<b>", pos_group, ": $",
                             sprintf("%.1f", total), "M</b><br>", detail))
     
+    team_color <- teams$color[teams$team == input$cap_team]
+    # Clicked group in the team color and rest gray
     groups$bar_color <- if (is.null(cap_group()))
-      "#257de0" else
-        ifelse(groups$pos_group == cap_group(), "#257de0", "#c9ced6")
+      team_color else
+        ifelse(groups$pos_group == cap_group(), team_color, "#c9ced6")
    
      plot_ly(
        groups, 

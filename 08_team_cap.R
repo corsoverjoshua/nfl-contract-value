@@ -53,6 +53,16 @@ team_cap_players <- active_players |>
             cap_m = season_history_cap_number) |>
   arrange(team, pos_group, desc(cap_m))
 
+# Logos and colors for the app
+teams <- load_teams() |>
+  select(team = team_nick, abbr = team_abbr, logo = team_logo_espn,
+         color = team_color, color2 = team_color2)
+
+# Every team in app must have logo or would be blank
+stopifnot(all(unique(team_cap$team) %in% teams$team))
+
+saveRDS(teams, "app/data/teams.rds")
+
 # The players must add up to the same active total as the chart
 stopifnot(abs(sum(team_cap_players$cap_m, na.rm = TRUE) - sum(active_cap$cap_m))
           < 0.01)
