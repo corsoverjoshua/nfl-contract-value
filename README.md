@@ -98,6 +98,7 @@ A smaller gap is within the model's error, so it can be over or under paid.
 Big (+-$3M) is around 1% of the cap, and around the price jump from a minimum
 salary depth WR to a top-10% veteran deal. A gap that big means paying a rotation
 player's salary for depth production or vice versa.
+- Big bargain 127, Underpaid 121, Fair 1,220, Overpaid 72, Big overpay 139.
 
 ## Known limitations
 - The model only sees past production while teams pay for the future, can't price
