@@ -77,3 +77,38 @@ ggplot(wr_features, aes(x = yards_per_game, y = apy_cap_pct)) +
 
 dir.create("data", showWarnings = FALSE)    # make a data folder
 saveRDS(wr_features, "data/wr_features.rds") # save table to file
+
+
+# ---------------- Tight Ends ----------------
+
+# One contract per player per year
+te_contracts_clean <- te_contracts |>
+  group_by(gsis_id, year_signed) |>
+  slice_max(apy, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+te_cols <- te_contracts_clean |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         apy_cap_pct)
+
+# Without snaps, only to count how many rows the snap join drops
+te_no_snaps <- build_features(te_cols, receiving_stats, players, te_market,
+                              k = k)
+
+te_features <- build_features(te_cols, receiving_stats, players, te_market,
+                              k = k, snaps = snap_stats) |>
+  mutate(pay_vs_market = apy_cap_pct / market_prev)
+
+nrow(te_no_snaps)
+nrow(te_features)
+summary(select(te_features, apy_cap_pct, snap_pct, last_snap_pct, 
+               targets_per_snap, yards_per_game))
+
+ggplot(te_features, aes(x = snap_pct, y = apy_cap_pct)) +
+  geom_point(alpha = 0.3) + 
+  geom_smooth(method = "loess") +
+  labs(title = "Do TEs who play more snaps get paid more?",
+       x = "share of offensive snaps (prior 2 seasons)",
+       y = "Contract APY as % of cap")
+
+saveRDS(te_features, "data/te_features.rds")
