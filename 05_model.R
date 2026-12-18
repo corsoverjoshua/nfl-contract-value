@@ -4,7 +4,7 @@ library(dplyr)
 library(ranger)
 library(tidyr)
 
-#The feature list lives in one place and every model will use it
+# The feature list lives in one place and every model will use it
 features <- c("yards_per_game", "targets_per_game", "tds_per_game", 
               "epa_per_game", "years_exp", "draft_round", "undrafted", 
               "seasons_played", "last_season_ypg", "last_games",
@@ -27,7 +27,7 @@ nrow(test)
 summary(train$apy_cap_pct)
 summary(test$apy_cap_pct)
 
-#Predict the averabe for every contract
+# Predict the averabe for every contract
 baseline_pred <- mean(train$apy_cap_pct)
 baseline_pred
 
@@ -46,7 +46,7 @@ test <- test |>
 mae <- function(actual, pred) mean(abs(actual - pred))
 rmse <- function(actual, pred) sqrt(mean((actual - pred)^2))
 
-#Does model predict negative pay?
+# Does model predict negative pay?
 sum(test$pred_lm1 < 0)
 
 # Model 2: same features, but predict log(pay) instead of pay
@@ -59,7 +59,7 @@ test <- test |>
 sum(test$pred_lm2 < 0)
 
 # Model 3: Random Forest
-set.seed(42) #fixed seed makes results repeatable
+set.seed(42) # fixed seed makes results repeatable
 rf1 <- ranger(f_pay, data = train, num.trees = 500, importance = "permutation")
 
 test <- test |>
@@ -74,11 +74,11 @@ test <- test |>
            test$market_prev)
 
 #Model 5: hybrid. players the regular forest values at +3% of the cap negotiate
-#against the market, so use the market model for them
+# against the market, so use the market model for them
 test <- test |>
   mutate(pred_hybrid = if_else(pred_rf >= 0.03, pred_rf_market, pred_rf))
 
-#Which features dud the forest rely on
+# Which features did the forest rely on
 sort(rf1$variable.importance, decreasing = TRUE)
 
 # Reshape: one row per contract per model, every model is scored the same
@@ -88,13 +88,13 @@ results <- test |>
                                "Star (5%+)"))) |>
   pivot_longer(starts_with("pred_"), names_to = "model", values_to = "pred")
 
-#Overall Scores
+# Overall Scores
 results |>
   group_by(model) |>
   summarise(MAE = mae(apy_cap_pct, pred), RMSE = rmse(apy_cap_pct, pred),
             bias = mean(pred - apy_cap_pct))
 
-#Scores by tier
+# Scores by tier
 results |>
   group_by(tier, model) |>
   summarise(n = n(), MAE = mae(apy_cap_pct, pred), 

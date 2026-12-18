@@ -1,5 +1,4 @@
 # NFL Contract Value Model
-
 Predicts what an NFL player "should" be paid as a percentage of the salary cap
 from his on-field stats, and flags those who are overpaid and underpaid.
 
@@ -40,7 +39,7 @@ training and projection, so new players get exactly the same features. Verified
 identical to the original code with `all.equal`.
 - `06` stops with an error if any contract still lists more than one team, since
 OTC can edit old records when it refreshes.
-- the 11 position groups broken down, grouped some into O-line, special teams, 
+- The 11 position groups broken down, grouped some into O-line, special teams, 
 and added FB to RB. I did this to limit the amount of bars on the chart to make
 it cleaner. The cap is $301.2M for 2026.
 - Rookie deals are shown but not judged: Rookie pay is set by the wage scale
@@ -64,7 +63,7 @@ worth about 0.15% of the cap space less per year
 - The WR market reset in 2022-2024: the top deals jumped from 9% to 12-13% of
 the cap space. Modeling pay relative to the prior market took out the under
 prediction of stars. Bias went from -2.1% to around 0%
-- The Wr market is a barbell: the median vet deal is $0.84M, the 75th percentile
+- The WR market is a barbell: the median vet deal is $0.84M, the 75th percentile
 $1.40M, the 90th $3.6M and 97$ 13.4M based on 2025 cap dollars. Most are near
 the minimum
 - Most WR contracts are fairly priced at 72% with 1,679 contracts. Overpays

@@ -1,4 +1,4 @@
-#Turn raw stats into model features, one row per contract
+# Turn raw stats into model features, one row per contract
 
 library(dplyr)
 
@@ -6,7 +6,7 @@ library(dplyr)
 
 source("03_player_stats.R")
 
-#One contract per player per year
+# One contract per player per year
 ## When a player signs different deals in 1 year (cut and re-signed), keep 
 ## biggest one
 
@@ -28,8 +28,8 @@ two_season_stats <- wr_contracts_clean |>
          season <= year_signed - 1) |>
   group_by(gsis_id, year_signed) |>
   summarise(
-    #most recent season to capture trajectory
-    #Must come first because later lines override games 
+    # most recent season to capture trajectory
+    # Must come first because later lines override games 
     last_games = sum(games[season == year_signed - 1]),
     last_yards = sum(receiving_yards[season == year_signed - 1]),
     seasons_played = n(),
@@ -42,12 +42,12 @@ two_season_stats <- wr_contracts_clean |>
     .groups = "drop"
   )
 
-#Birth dates come from players table
+# Birth dates come from players table
 players <- load_players() |>
   select(gsis_id, birth_date)
 
-#Market level a GM could see at signing: highest top 5 wr after from the two
-#past years 
+# Market level a GM could see at signing: highest top 5 wr after from the two
+# past years 
 wr_market <- contracts |>
   filter(position == "WR", year_signed >= 2013) |>
   group_by(year_signed) |>
@@ -57,7 +57,7 @@ wr_market <- contracts |>
 lag(top5_avg, 2))) |>
   select(year_signed, market_prev)
 
-#Shrinkage: pad each player with k empty games so tiny samples cant look good
+# Shrinkage: pad each player with k empty games so tiny samples cant look good
 k <- 4
 
 # Build modeling table with per-game rates
@@ -81,5 +81,5 @@ ggplot(wr_features, aes(x = yards_per_game, y = apy_cap_pct)) +
        x = "receiving yards per game (prior 2 seasons)",
        y = "Contract APY as % of cap")
 
-dir.create("data", showWarnings = FALSE)    #make a data folder
-saveRDS(wr_features, "data/wr_features.rds") #save table to file
+dir.create("data", showWarnings = FALSE)    # make a data folder
+saveRDS(wr_features, "data/wr_features.rds") # save table to file

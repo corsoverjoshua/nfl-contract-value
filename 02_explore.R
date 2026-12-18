@@ -4,15 +4,15 @@ library(ggplot2)
 
 contracts <- load_contracts()
 
-#How many contracts were signed every year
+# How many contracts were signed every year
 contracts |>
   count(year_signed) |>
-  print(n = Inf) #dont cut off any row
+  print(n = Inf) # dont cut off any row
 
 # How is cap % spread out
 summary(contracts$apy_cap_pct)
 
-#Histogram of how many contracts fall at each cap %
+# Histogram of how many contracts fall at each cap %
 ggplot(contracts, aes(x = apy_cap_pct)) +
   geom_histogram(bins = 50)
 
@@ -20,7 +20,7 @@ ggplot(contracts, aes(x = apy_cap_pct)) +
 contracts_modern <- contracts |>
   filter(year_signed >= 2015)
 
-nrow(contracts_modern) #amount of rows left
+nrow(contracts_modern) # amount of rows left
 
 # Cap % by position
 contracts_modern |>

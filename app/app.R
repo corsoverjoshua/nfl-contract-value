@@ -1,6 +1,6 @@
 library(shiny)
 library(dplyr)
-library(ggplot2)
+library(markdown)
 library(plotly)
 library(DT)
 library(bslib)

@@ -1,16 +1,16 @@
-#load NFL contract data and take a first look
+# load NFL contract data and take a first look
 
-#load packages
+# load packages
 library(nflreadr)
 library(dplyr)
 
-#get the data
-#one row per contract
+# get the data
+# one row per contract
 contracts <- load_contracts()
 
-#number of rows, number of columns
+# number of rows, number of columns
 dim(contracts)
-#every column, its type, and sample values
+# every column, its type, and sample values
 glimpse(contracts)
 
 # 10 biggest contracts by average pay per year

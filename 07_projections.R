@@ -41,7 +41,7 @@ top5 <- raw |>
 wr_market_next <- tibble(year_signed = current_season + 1,
                          market_prev = max(top5$top5_avg))
 
-#Their next contract would be next year, features use 2 seasons before that
+# Their next contract would be next year, features use 2 seasons before that
 upcoming_features <- upcoming |>
   mutate(year_signed = current_season + 1) |>
   select(player, team, year_signed, gsis_id, draft_year, draft_round,

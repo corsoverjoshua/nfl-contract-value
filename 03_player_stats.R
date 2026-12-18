@@ -1,8 +1,8 @@
 library(nflreadr)
 library(dplyr)
 
-#Season totals for every player, regular season
-#2014 and on, 2015 contracts *based* on 2014 stats
+# Season totals for every player, regular season
+# 2014 and on, 2015 contracts *based* on 2014 stats
 stats <- load_player_stats(seasons = 2014:2026,
 summary_level = "reg")
 
@@ -18,7 +18,7 @@ recent_team, games,
 receiving_tds,
         target_share, receiving_epa)
 
-#Top 10 receivers of 2024
+# Top 10 receivers of 2024
 stats |>
   filter(season == 2024, position == "WR") |>
   arrange(desc(receiving_yards)) |>
