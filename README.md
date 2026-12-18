@@ -144,6 +144,15 @@ show "no regular season stats on record" instead of an empty table.
 - Styled app with `bslib`. One accent blue across the app and team tabs use
 each team logo and primary color from nflverse. The selected cap bar takes
 the team color, and the rest stay gray.
+- Player profiles everywhere: click a player on any tab and see his photo,
+current deal and season by season stats. Built once as a Shiny module
+(`app/R/profile_module.R`) and reused on every tab. The module get the data
+as arguments so it had no hidden dependencies.
+- Profiles alwyas show the current deal
+- In the cap drill-down, only positions with a model are clickable so none are 
+empty when you click on a different position
+- All tables share (`clean_table()`) which makes it sortable, searchable, 25
+rows per page.
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
