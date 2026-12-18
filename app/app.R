@@ -70,8 +70,8 @@ keep_current <- function(df) {
 }
 
 # One look for every table in app
-clean_table <- function(df) {
-  datatable(df, selection = "single", rownames = FALSE, 
+clean_table <- function(df, selection = "single") {
+  datatable(df, selection = selection, rownames = FALSE, 
             options = list(pageLength = 25))
 }
 
@@ -124,7 +124,8 @@ ui <- fluidPage(
       plotlyOutput("cap_chart"),
       actionButton("cap_clear", "Show all groups"),
       h4(textOutput("cap_group_title")),
-      tableOutput("cap_players")
+      DTOutput("cap_players"),
+      profileUI("cap_profile")
     ),
     tabPanel("How the model works",
              includeMarkdown("model.md"))
@@ -274,19 +275,36 @@ server <- function(input, output, session) {
     else paste(input$cap_team, cap_group(), "contracts in", current_season)
   })
   
-  output$cap_players <- renderTable({
+  cap_rows <- reactive({
     req(cap_group())
+    team_cap_players |>
+      filter(team == input$cap_team, pos_group == cap_group())
+  })
+  
+  output$cap_players <- renderDT({
     # Current WR verdicts, one per player, sit next to cap hit
     verdicts <- keep_current(contracts) |>
       distinct(gsis_id, .keep_all = TRUE) |>
       select(gsis_id, verdict, value_gap_m)
     
-    team_cap_players |>
-      filter(team == input$cap_team, pos_group == cap_group()) |>
+    players <- cap_rows() |>
       left_join(verdicts, by = "gsis_id") |>
-      select(Player = player, Pos = position, `Cap hit ($M)` = cap_m,
-             Verdict = verdict, `Gap ($M)` = value_gap_m)
-  }, digits = 2, na = "")
+      transmute(Player = player, Pos = position, `Cap hit ($M)` = round(cap_m, 2),
+               Verdict = verdict, `Gap ($M)` = round(value_gap_m, 1))
+    
+    # Only positions with a model get verdict and clickable profile
+    has_model <- cap_group() %in% contracts$position
+    if (!has_model) players <- select(players, -Verdict, -`Gap ($M)`)
+    clean_table(players, selection = if (has_model) "single" else "none")
+  })
+  
+  cap_player <- reactive({
+    i <- input$cap_players_rows_selected
+    if (is.null(i)) NULL else cap_rows()[i, ]
+  })
+  
+  profileServer("cap_profile", cap_player, player_seasons, 
+                keep_current(contracts))
 }
 
 rookie_deals <- readRDS("data/wr_rookie_deals.rds")
