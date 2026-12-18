@@ -16,6 +16,28 @@ star_cutoff_for <- function(pos) {
   cutoff
 }
 
+# Veteran contracts at one position have an id we can join on
+pos_contracts <- function(contracts, pos) {
+ contracts |>
+  filter(position == pos,
+         year_signed >= 2015,
+         !is.na(gsis_id), # Joining IDs
+         is.na(draft_year) | year_signed != draft_year) # drop rookie deals
+}
+
+# Market level for one position: highest top-5 average APY
+# (% of cap) from the two seasons before each signing year
+# Using only earlier years means no peeking at the future (no leakage)
+pos_market <- function(contracts, pos) {
+  contracts |>
+    filter(position == pos, year_signed >= 2013) |>
+    group_by(year_signed) |>
+    summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5])) |>
+    arrange(year_signed) |>
+    mutate(market_prev = pmax(lag(top5_avg, 1), lag(top5_avg, 2))) |>
+    select(year_signed, market_prev)
+}
+  
 # Last real season of each active contract at one position. 
 # OTC counts only new years on an extension and void years carry placeholder
 # salary that doesnt count. Season only real with base salary and cap number.

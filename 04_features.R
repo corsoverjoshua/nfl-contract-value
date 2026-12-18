@@ -46,16 +46,10 @@ two_season_stats <- wr_contracts_clean |>
 players <- load_players() |>
   select(gsis_id, birth_date)
 
-# Market level a GM could see at signing: highest top 5 wr after from the two
+# Market level a GM could see at signing: highest top 5 player after from the two
 # past years 
-wr_market <- contracts |>
-  filter(position == "WR", year_signed >= 2013) |>
-  group_by(year_signed) |>
-  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5])) |>
-  arrange(year_signed) |>
-  mutate(market_prev = pmax(lag(top5_avg, 1),
-lag(top5_avg, 2))) |>
-  select(year_signed, market_prev)
+wr_market <- pos_market(contracts, "WR")
+te_market <- pos_market(contracts, "TE")
 
 # Shrinkage: pad each player with k empty games so tiny samples cant look good
 k <- 4

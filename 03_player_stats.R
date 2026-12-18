@@ -1,6 +1,8 @@
 library(nflreadr)
 library(dplyr)
 
+source("R/contract_helpers.R")
+
 # Season totals for every player, regular season
 # 2014 and on, 2015 contracts *based* on 2014 stats
 stats <- load_player_stats(seasons = 2014:2026,
@@ -27,11 +29,8 @@ stats |>
 contracts <- load_contracts()
 
 # Vet WR contracts from the modern era
-wr_contracts <- contracts |>
-  filter(position == "WR",
-         year_signed >= 2015,
-         !is.na(gsis_id), # Joining IDs
-         is.na(draft_year) | year_signed != draft_year) # drop rookie deals
+wr_contracts <- pos_contracts(contracts, "WR")
+te_contracts <- pos_contracts(contracts, "TE")
 
 # Label each stat season with contract year it can inform
 receiving_stats_prev <- receiving_stats |>
