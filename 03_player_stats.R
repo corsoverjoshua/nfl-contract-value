@@ -36,6 +36,24 @@ te_contracts <- pos_contracts(contracts, "TE")
 receiving_stats_prev <- receiving_stats |>
   mutate(contract_year = season + 1)
 
+# Snap counts: share of plays each player was on the field.
+# A TE with a high snap share but fewer targets is likely to be blocking more
+snap_stats <- load_snap_counts(seasons = 2014:2026) |>
+  filter(game_type == "REG") |>
+  group_by(pfr_player_id, season) |>
+  summarise(
+    snap_games = n(),
+    offense_snaps = sum(offense_snaps),
+    snap_pct = mean(offense_pct),
+    .groups = "drop"
+  ) |>
+  inner_join(
+    load_players() |>
+      filter(!is.na(pfr_id), !is.na(gsis_id)) |>
+               select(gsis_id, pfr_id),
+             by = c("pfr_player_id" = "pfr_id")
+  )
+
 # Join contract signed in year X with stats from season X - 1
 wr_model_data <- wr_contracts |>
   select(player, team, year_signed, gsis_id, apy,
