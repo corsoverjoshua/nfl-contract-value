@@ -86,8 +86,7 @@ ui <- fluidPage(
       checkboxInput("team_current", "Show only current contracts", 
                     value = TRUE),
       DTOutput("team_table"),
-      uiOutput("profile_card"),
-      tableOutput("profile_stats")
+      profileUI("team_profile")
     ),
     tabPanel(
       "Position view",
@@ -146,37 +145,9 @@ server <- function(input, output, session) {
     i <- input$team_table_rows_selected
     if (is.null(i)) NULL else team_rows()[i, ]
   })
-  
-  # Every season of record for the player, newest first
-  selected_seasons <- reactive({
-    req(selected_player())
-    player_seasons |> filter(gsis_id == selected_player()$gsis_id)
-  })
-  
-  output$profile_card <- renderUI({
-    pl <- selected_player()
-    req(pl)
-    # Latest available photo
-    photo <- selected_seasons()$headshot_url
-    photo <- photo[!is.na(photo)][1]
-    gap <- if (is.na(pl$value_gap_m)) "" else sprintf(" (gap %+.1f $M)",
-                                                      pl$value_gap_m)
     
-    tagList(
-      if (!is.na(photo)) img(src = photo, height = 120),
-      h3(pl$player),
-      p(paste0(pl$team, " | Signed ", pl$year_signed, ", through ", pl$through,
-               " | ", pl$verdict, gap))
-    )
-  })
-  
-  output$profile_stats <- renderTable({
-    validate(need(nrow(selected_seasons()) > 0,
-                  "No regular-season stats on record."))
-    selected_seasons() |>
-      select(Season = season, Team = team, Games = games, Targets = targets,
-             Rec = receptions, Yards = yards, TD = tds)
-  })
+  profileServer("team_profile", selected_player, player_seasons,
+                keep_current(contracts))
   
   # Position view: most underpaid first (free-agency)
   output$position_table <- renderTable({

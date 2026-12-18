@@ -1,0 +1,43 @@
+# One definition used by every tab that lists the players
+profileUI <- function(id) {
+ns <- NS(id)
+tagList(uiOutput(ns("card")), tableOutput(ns("stats")))
+}
+
+# if selected: a reactive returning one row with id and player or NULL
+# player seasons, season stats, current deals, contracts
+profileServer <- function(id, selected, player_seasons, current_deals) {
+  moduleServer(id, function(input, output, session){
+    
+    seasons <- reactive({
+      req(selected())
+      player_seasons |> filter(gsis_id == selected()$gsis_id)
+    })
+    
+    output$card <- renderUI({
+      pl <- selected()
+      req(pl)
+      photo <- seasons()$headshot_url
+      photo <- photo[!is.na(photo)][1]
+      
+      # Profile always shows current deal
+      deal <- current_deals |> filter(gsis_id == pl$gsis_id) |> head(1)
+      line <- if (nrow(deal) == 0) NULL else {
+        gap <- if (is.na(deal$value_gap_m)) "" else
+          sprintf(" (gap %+.1f $M)", deal$value_gap_m)
+        p(paste0(deal$team, " | Signed ", deal$year_signed, ", through ",
+                 deal$through, " | ", deal$verdict, gap))
+      }
+      
+      tagList(if (!is.na(photo)) img(src = photo, height = 120), h3(pl$player),
+             line)
+    })
+    
+    output$stats <- renderTable({
+      validate(need(nrow(seasons()) > 0, "No regular season stats on record."))
+      seasons() |>
+        select(Season = season, Team = team, Games = games, Targets = targets,
+               Rec = receptions, Yards = yards, TD = tds)
+    })
+  })
+}
