@@ -49,6 +49,11 @@ and draft slit, not the market. Kept out of training and verdicts but labeled.
 deals are split by `draft_round`. A missing round means "Undrafted rookie".
 - Team cap drill-down data: `08_team_cap.R` also saves one row per player and
 checks that the players add up to the chart totals.
+- Profile stats: (`09_player_profiles.R` -> `player_seasons.rds`): nflverse
+regular seasons totals from 2014 to 2026, only for players the app can show.
+(779 of 805 have at least one season). The team shown for a season is the team
+he finished it with, a mid season trade shows the second team. Photos are NFL
+headshot links from the same data, uses the newest one.
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest
@@ -134,6 +139,9 @@ under paid. Click the bar again or press "Show all groups", to reset. The
 selection carries over when you switch teams on purpose so you can compare one
 position across the league team by team.
 - Verdict columns appear only for positions that have a model
+- Player profiles: click any row in the Team view to see players photo,
+contract, and season by season stats, newest first. Players with no stats
+show "no regular season stats on record" instead of an empty table.
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
@@ -142,5 +150,5 @@ that signed the deal. Dollars are at the 2025 cap ($279.2M)
 Players without enough recent games to project are listed as "No projection"
 rather than not showing up.
 
-Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, then open 
-`app/app.R` and click Run App.
+Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, 
+`09_player_profiles.R` then open app/app.R` and click Run App.

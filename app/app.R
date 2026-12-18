@@ -2,12 +2,14 @@ library(shiny)
 library(dplyr)
 library(ggplot2)
 library(plotly)
+library(DT)
 
 current_season <- 2026
 team_cap <- readRDS("data/team_cap.rds")
 cap_total <- 301.2
 other_label <- "Dead money, cap space and other"
 team_cap_players <- readRDS("data/team_cap_players.rds")
+player_seasons <- readRDS("data/player_seasons.rds")
 
 # Load data once, when app starts
 contracts <- readRDS("data/wr_value.rds") |>
@@ -62,7 +64,9 @@ ui <- fluidPage(
       selectInput("team", "Pick a team", choices = team_choices),
       checkboxInput("team_current", "Show only current contracts", 
                     value = TRUE),
-      tableOutput("team_table")
+      DTOutput("team_table"),
+      uiOutput("profile_card"),
+      tableOutput("profile_stats")
     ),
     tabPanel(
       "Position view",
@@ -97,14 +101,57 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
  # Team view: most overpaid first (re-sign decisions)
-   output$team_table <- renderTable({
+ # Team view rows in display order shared by table and profile
+  team_rows <- reactive({
     df <- contracts
     if (input$team_current) df <- keep_current(df)
     df |>
       filter(team == input$team) |>
-      arrange(desc(value_gap_m)) |>
-      show_table()
-  }, digits = 1, na = "")
+      arrange(desc(value_gap_m))
+  })
+  
+  output$team_table <- renderDT({
+    datatable(show_table(team_rows()), selection = "single", rownames = FALSE,
+              options = list(pageLength = 25))
+  })
+  
+  # Full row for the player the user clicked
+  selected_player <- reactive ({
+    i <- input$team_table_rows_selected
+    if (is.null(i)) NULL else team_rows()[i, ]
+  })
+  
+  # Every season of record for the player, newest first
+  selected_seasons <- reactive({
+    req(selected_player())
+    player_seasons |> filter(gsis_id == selected_player()$gsis_id)
+  })
+  
+  output$profile_card <- renderUI({
+    pl <- selected_player()
+    req(pl)
+    # Latest available photo
+    photo <- selected_seasons()$headshot_url
+    photo <- photo[!is.na(photo)][1]
+    gap <- if (is.na(pl$value_gap_m)) "" else sprintf(" (gap %+.1f $M)",
+                                                      pl$value_gap_m)
+    
+    tagList(
+      if (!is.na(photo)) img(src = photo, height = 120),
+      h3(pl$player),
+      p(paste0(pl$team, " | Signed ", pl$year_signed, ", through ", pl$through,
+               " | ", pl$verdict, gap))
+    )
+  })
+  
+  output$profile_stats <- renderTable({
+    validate(need(nrow(selected_seasons()) > 0,
+                  "No regular-season stats on record."))
+    selected_seasons() |>
+      select(Season = season, Team = team, Games = games, Targets = targets,
+             Rec = receptions, Yards = yards, TD = tds)
+  })
+  
   # Position view: most underpaid first (free-agency)
   output$position_table <- renderTable({
     df <- contracts
