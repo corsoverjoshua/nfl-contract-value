@@ -69,6 +69,12 @@ keep_current <- function(df) {
     mutate(team = current_team)
 }
 
+# One look for every table in app
+clean_table <- function(df) {
+  datatable(df, selection = "single", rownames = FALSE, 
+            options = list(pageLength = 25))
+}
+
 ui <- fluidPage(
   theme = bs_theme(
     version = 5,
@@ -93,7 +99,8 @@ ui <- fluidPage(
       selectInput("position", "Pick a position", choices = position_choices),
       checkboxInput("pos_current", "Show only current contracts",
                     value = TRUE),
-      tableOutput("position_table")
+      DTOutput("position_table"),
+      profileUI("pos_profile")
     ),
     tabPanel(
       "Upcoming free agents",
@@ -136,8 +143,7 @@ server <- function(input, output, session) {
   })
   
   output$team_table <- renderDT({
-    datatable(show_table(team_rows()), selection = "single", rownames = FALSE,
-              options = list(pageLength = 25))
+    clean_table(show_table(team_rows()))
   })
   
   # Full row for the player the user clicked
@@ -150,15 +156,24 @@ server <- function(input, output, session) {
                 keep_current(contracts))
   
   # Position view: most underpaid first (free-agency)
-  output$position_table <- renderTable({
+  position_rows <- reactive({
     df <- contracts
     if (input$pos_current) df <- keep_current(df)
     df |>
       filter(position == input$position) |>
-      arrange(value_gap_m) |>
-      head(50) |>
-      show_table()
-  }, digits = 1, na = "")
+      arrange(value_gap_m)
+  })
+  
+  output$position_table <-
+    renderDT(clean_table(show_table(position_rows())))
+  
+  position_player <- reactive({
+    i <- input$position_table_rows_selected
+    if (is.null(i)) NULL else position_rows()[i, ]
+  })
+  
+  profileServer("pos_profile", position_player, player_seasons, 
+                keep_current(contracts))
   
   output$fa_table <- renderTable({
     fa <- upcoming |> filter(position == input$fa_position)
