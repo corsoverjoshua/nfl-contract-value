@@ -1,6 +1,8 @@
 # Last real season of each active Wr current contract. OTC counts only new years
 # on an extension and void years carry placeholder salary that doesnt count.
 # Season is real if it has base salary and cap covers it.
+cap_now <- 301.2 # 2026 salary cap in $M, every dollar figure uses this
+
 wr_contract_ends <- function(raw) {
   raw |>
     filter(position == "WR", is_active, !is.na(gsis_id)) |>

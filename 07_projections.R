@@ -60,7 +60,7 @@ projections <- upcoming_features |>
     pred_rf_market = predict(rf_final_market, data = 
                                upcoming_features)$predictions * market_prev,
     projected_cap_pct = if_else(pred_rf >= 0.03, pred_rf_market, pred_rf),
-    projected_m = projected_cap_pct * 279.2
+    projected_m = projected_cap_pct * cap_now
   )
 
 projections |>

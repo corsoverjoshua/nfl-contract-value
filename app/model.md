@@ -9,11 +9,11 @@ the market.
 - Only uses stats from two seasons before the player signed the contract so the
 model never sees anything a GM couldn't have known at the time.
 - Pay is measured as a share of the salary cap. A 2016 deal and a 2026 deal are
-comparable due to this correction. Dollar figures use the 2025 cap ($279.2M)
+comparable due to this correction. Dollar figures use the 2026 cap ($301.2M)
 
 ## How to read a verdict
-- **Fair deal:** within ±$1.25M, which is inside the model's normal error.
-- **Over/underpaid:** $1.25M to $3M off.
+- **Fair deal:** within ±$1.4M, which is inside the model's normal error.
+- **Over/underpaid:** $1.4M to $3M off.
 - **Big overpay/bargain:** more than $3M in either direction.
 
 ## Wide receivers
@@ -31,11 +31,11 @@ deals from 2024 and on, which it had not seen before.
 
 | Model | Average miss |
 |---|---|
-| Position average (baseline) | $4.4M |
-| Linear regression | $3.0M |
-| Random forest (first version) | $1.8M |
-| Random forest (improved features) | $1.4M |
-| Final model (+ market adjustment for stars) | $1.3M |
+| Position average (baseline) | $4.8M |
+| Linear regression | $3.2M |
+| Random forest (first version) | $1.9M |
+| Random forest (improved features) | $1.5M |
+| Final model (+ market adjustment for stars) | $1.4M |
 
 The final model's average miss is 71% smaller than that on the baseline.
 

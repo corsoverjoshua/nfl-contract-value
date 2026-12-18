@@ -88,12 +88,12 @@ Random forest beat linear and log-linear regression in every version.
 
 ## Value tiers
 - Big bargain: $3M or more under
-- Underpaid: $1.25M to $3M under
-- Fair deal: within $1.25M
-- Overpaid: $1.25M to $3M over
+- Underpaid: $1.4M to $3M under
+- Fair deal: within $1.4M
+- Overpaid: $1.4M to $3M over
 - Big Overpay: $3M or more over
 
-- These cut offs because the fair band (+-$1.25M) is the model's typical error.
+- These cut offs because the fair band (±$1.4M) is the model's typical error.
 A smaller gap is within the model's error, so it can be over or under paid.
 Big (+-$3M) is around 1% of the cap, and around the price jump from a minimum
 salary depth WR to a top-10% veteran deal. A gap that big means paying a rotation
@@ -156,7 +156,7 @@ rows per page.
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
-that signed the deal. Dollars are at the 2025 cap ($279.2M)
+that signed the deal. Dollars are at the 2026 cap ($301.2M)
 
 Players without enough recent games to project are listed as "No projection"
 rather than not showing up.

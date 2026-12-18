@@ -33,7 +33,7 @@ wr_value <- wr_features |>
     pred_rf_market    = rf_final_market$predictions * market_prev,
     predicted_cap_pct = if_else(pred_rf >= 0.03, pred_rf_market, pred_rf),
     value_gap         = apy_cap_pct - predicted_cap_pct, #+ = over, - = under
-    value_gap_m       = value_gap * 279.2 # in $M, at the 2025 cap ($279.2M)
+    value_gap_m       = value_gap * cap_now # in $M, at the 2026 cap ($301.2)
   )
 
 # Most overpaid contracts signed 2024 or later

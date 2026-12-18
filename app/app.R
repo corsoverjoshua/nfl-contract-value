@@ -18,15 +18,15 @@ contracts <- readRDS("data/wr_value.rds") |>
   mutate(
     verdict = case_when(
       value_gap_m >= 3     ~ "Big overpay",
-      value_gap_m >= 1.25  ~ "Overpaid",
-      value_gap_m > -1.25  ~ "Fair deal",
+      value_gap_m >= 1.4  ~ "Overpaid",
+      value_gap_m > -1.4  ~ "Fair deal",
       value_gap_m > -3     ~ "Underpaid",
       value_gap_m <= -3    ~ "Big bargain"
     )
   )
 
 upcoming <- readRDS("data/wr_upcoming.rds")
-cap_2025 <- 279.2 # projections and pay are shown at the 2025 cap
+cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
@@ -38,7 +38,9 @@ show_table <- function(df) {
     mutate(
       value_gap_m = round(value_gap_m, 1),
       year_signed = as.character(year_signed),
-      through = as.character(through)
+      through = as.character(through),
+      paid_m = round(apy_cap_pct * cap_now, 1),
+      model_m = round(apy_cap_pct * cap_now - value_gap_m, 1)
     ) |>
     select(
       Player = player,
@@ -46,6 +48,8 @@ show_table <- function(df) {
       Pos = position,
       Signed = (year_signed),
       Through = (through),
+      `Paid ($M/yr)` = paid_m,
+      `Model ($M/yr)` = model_m,
       Verdict = verdict,
       `Gap ($M)` = value_gap_m
     )
@@ -105,8 +109,8 @@ ui <- fluidPage(
     tabPanel(
       "Upcoming free agents",
       p("WRs whose contracts end after the ", current_season, " season, with the
-        model's projected next contract. ", "Dollars are at the 2025 salary cap
-        ($279.2M).", " A blank projection means not enough recent games to 
+        model's projected next contract. ", "Dollars are at the 2026 salary cap
+        ($301.2M).", " A blank projection means not enough recent games to 
         project."),
       selectInput("fa_position", "Pick a position",
                   choices = sort(unique(upcoming$position))),
@@ -190,7 +194,7 @@ server <- function(input, output, session) {
     fa_rows() |>
       mutate(
         deal = if_else(rookie_deal, "Rookie", "Veteran"),
-        current = round(apy_cap_pct * cap_2025, 1),
+        current = round(apy_cap_pct * cap_now, 1),
         projected = round(projected_m, 1),
         proj_pct = round(projected_cap_pct * 100, 1)
       ) |>
@@ -312,8 +316,8 @@ rookie_deals <- readRDS("data/wr_rookie_deals.rds")
 contracts <- readRDS("data/wr_value.rds") |>
   # existing tiers unchanged
   mutate(verdict = case_when(value_gap_m >= 3     ~ "Big overpay",
-                             value_gap_m >= 1.25  ~ "Overpaid",
-                             value_gap_m > -1.25  ~ "Fair deal",
+                             value_gap_m >= 1.4  ~ "Overpaid",
+                             value_gap_m > -1.4  ~ "Fair deal",
                              value_gap_m > -3     ~ "Underpaid",
                              value_gap_m <= -3    ~ "Big bargain"
                     )) |> 
