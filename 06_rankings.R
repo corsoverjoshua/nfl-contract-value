@@ -80,6 +80,10 @@ wr_value <- wr_value |>
 # cap. a season is real if cap number includes base salary
 contract_ends <- wr_contract_ends(raw)
 
+# Current team: the team in the player's most recent OTC season.
+# Need current contracts, since a traded player's deal is on new team cap.
+current_teams <- wr_current_teams(raw)
+
 wr_value <- wr_value |>
   left_join(contract_ends, by = "gsis_id") |>
   mutate(through = if_else(is_active & !is.na(contract_end),
@@ -105,9 +109,6 @@ stopifnot(!any(wr_rookie_deals$gsis_id %in% wr_value$gsis_id
 
 saveRDS(wr_rookie_deals, "app/data/wr_rookie_deals.rds")
 
-# Current team: the team in the player's most recent OTC season.
-# Need current contracts, since a traded player's deal is on new team cap.
-current_teams <- wr_current_teams(raw)
 
 wr_value <- wr_value |>
   left_join(current_teams, by = c("gsis_id"))
