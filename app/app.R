@@ -95,7 +95,9 @@ ui <- fluidPage(
       actionButton("cap_clear", "Show all groups"),
       h4(textOutput("cap_group_title")),
       tableOutput("cap_players")
-    )
+    ),
+    tabPanel("How the model works",
+             includeMarkdown("model.md"))
   )
 )
 
