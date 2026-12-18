@@ -43,6 +43,12 @@ OTC can edit old records when it refreshes.
 - the 11 position groups broken down, grouped some into O-line, special teams, 
 and added FB to RB. I did this to limit the amount of bars on the chart to make
 it cleaner. The cap is $301.2M for 2026.
+- Rookie deals are shown but not judged: Rookie pay is set by the wage scale
+and draft slit, not the market. Kept out of training and verdicts but labeled.
+- Undrafted players: OTC fills in `draft_year` for undrafted players so rookie
+deals are split by `draft_round`. A missing round means "Undrafted rookie".
+- Team cap drill-down data: `08_team_cap.R` also saves one row per player and
+checks that the players add up to the chart totals.
 
 ## Findings so far
 - Recent form matters most: last season's yards per game is strongest
@@ -120,8 +126,14 @@ re-sign decisions.
 for finding free agency steals.
 - Upcoming free agents: WRs whose deals end after this season (vet and rookie),
 with current pay next to the model projected next contract.
-- A Team cp tab that shows a team's 2026 cap by position group, with a hover
+- A Team cap tab that shows a team's 2026 cap by position group, with a hover
 breakdown for the combined groups (O-line, RB/FB, special teams).
+- Drill-down: click a position bar to highlight and list that team's players
+in the group with their 2026 cap hits. WRs show the model's verdict on over or
+under paid. Click the bar again or press "Show all groups", to reset. The
+selection carries over when you switch teams on purpose so you can compare one
+position across the league team by team.
+- Verdict columns appear only for positions that have a model
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team

@@ -87,6 +87,24 @@ wr_value <- wr_value |>
 through)) |>
   select(-contract_end)
 
+# Active WR rookie deals: shown in the app for context, never judged or trained
+wr_rookie_deals <- raw |>
+  filter(position == "WR", is_active, !is.na(gsis_id), 
+         year_signed == draft_year) |>
+  distinct(gsis_id, .keep_all = TRUE) |>
+  left_join(contract_ends, by = "gsis_id") |>
+  left_join(current_teams, by = "gsis_id") |>
+  transmute(player, gsis_id, position = "WR", year_signed, 
+            through = contract_end, is_active = TRUE, team = current_team,
+            current_team, verdict = if_else(is.na(draft_round),
+                  "Undrafted rookie", "Rookie deal"), value_gap_m = NA_real_)
+
+# A player can't be both a vet and rookie deal
+stopifnot(!any(wr_rookie_deals$gsis_id %in% wr_value$gsis_id
+               [wr_value$is_active]))
+
+saveRDS(wr_rookie_deals, "app/data/wr_rookie_deals.rds")
+
 # Current team: the team in the player's most recent OTC season.
 # Need current contracts, since a traded player's deal is on new team cap.
 current_teams <- wr_current_teams(raw)

@@ -88,6 +88,7 @@ ui <- fluidPage(
       selectInput("cap_team", "Pick a team", choices = team_choices),
       textOutput("cap_summary"),
       plotlyOutput("cap_chart"),
+      actionButton("cap_clear", "Show all groups"),
       h4(textOutput("cap_group_title")),
       tableOutput("cap_players")
     )
@@ -96,16 +97,16 @@ ui <- fluidPage(
 
 server <- function(input, output, session) {
  # Team view: most overpaid first (re-sign decisions)
-   output$team_table <- renderTable(digits = 1, {
+   output$team_table <- renderTable({
     df <- contracts
     if (input$team_current) df <- keep_current(df)
     df |>
       filter(team == input$team) |>
       arrange(desc(value_gap_m)) |>
       show_table()
-  })
+  }, digits = 1, na = "")
   # Position view: most underpaid first (free-agency)
-  output$position_table <- renderTable(digits = 1, {
+  output$position_table <- renderTable({
     df <- contracts
     if (input$pos_current) df <- keep_current(df)
     df |>
@@ -113,7 +114,7 @@ server <- function(input, output, session) {
       arrange(value_gap_m) |>
       head(50) |>
       show_table()
-  })
+  }, digits = 1, na = "")
   
   output$fa_table <- renderTable({
     fa <- upcoming |> filter(position == input$fa_position)
@@ -145,11 +146,18 @@ server <- function(input, output, session) {
             sum(tc$cap_m[tc$pos_group == other_label]))
   })
   
-  # The position group the user last clicked on the cap chart
-  cap_group <- reactive({
-    click <- event_data("plotly_click", source = "cap")
-    if (is.null(click)) NULL else click$customdata
+ # The selected position group : NULL means no selection and every bar blue
+  cap_group <- reactiveVal(NULL)
+  # Clicking a bar selects it, and clicking the same bar clears it
+  observeEvent(event_data("plotly_click", source = "cap"),
+  {
+    clicked <- event_data("plotly_click", source = "cap")$customdata
+    if (identical(clicked, cap_group())) cap_group(NULL)
+    else cap_group(clicked)
   })
+  
+  # Button is way back for someone who doesn't click twice
+  observeEvent(input$cap_clear, cap_group(NULL))
   
   output$cap_chart <- renderPlotly({
     groups <- team_cap |>
@@ -207,5 +215,17 @@ server <- function(input, output, session) {
              Verdict = verdict, `Gap ($M)` = value_gap_m)
   }, digits = 2, na = "")
 }
+
+rookie_deals <- readRDS("data/wr_rookie_deals.rds")
+
+contracts <- readRDS("data/wr_value.rds") |>
+  # existing tiers unchanged
+  mutate(verdict = case_when(value_gap_m >= 3     ~ "Big overpay",
+                             value_gap_m >= 1.25  ~ "Overpaid",
+                             value_gap_m > -1.25  ~ "Fair deal",
+                             value_gap_m > -3     ~ "Underpaid",
+                             value_gap_m <= -3    ~ "Big bargain"
+                    )) |> 
+  bind_rows(rookie_deals)
 
 shinyApp(ui, server)
