@@ -39,6 +39,29 @@ deals from 2024 and on, which it had not seen before.
 
 The final model's average miss is 71% smaller than that on the baseline.
 
+## Tight ends
+**Inputs:** the WR receiving inputs and snap share. The snaps are standing in
+for blocking, which the box score stats don't pick up.
+
+**Model:** a plain random forest. A star market adjustment like the WR's was 
+tested, but it did not adjust, so TE doesn't use one.
+
+**Accuracy:** trained on the deals through 2023 and tested on 2024 and on.
+| Model | Average miss |
+|---|---|
+| Position average (baseline) | $3.1M |
+| Receiving stats only | $1.3M |
+| Final (+ snap share) | $1.3M |
+
+The final model's miss is 60% smaller than the baseline and adding snaps
+improved it by 6%.
+
+**Where to look out:**
+- Old vets on cheap one-year deals (ex. Ertz) look like bargains
+- Young TEs paid for upside (ex. Likely) look overpaid.
+- Record setting deals (McBride) look overpaid because a forest cannot predict
+above the highest pay it was trained on. 
+
 ## What it can't see
 - Injuries, scheme fit, guarantees and contract structure. 
 - Dead money so the team cap totals cover active contracts only.
