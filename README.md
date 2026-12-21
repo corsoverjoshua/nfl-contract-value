@@ -74,6 +74,9 @@ projects at the top (~12% of the cap).
 - Parker Washington projects about Rashee Rice despite having similar per-game
 production, mainly because the availability (26 vs 18 games played) which
 matches scouting intuition.
+- How deals aged: young TEs paid for upside (Likely, McBride) are growing into
+their deals, while WRs with 2026 drop-off (Waddle, AJ Brown) went from fair or 
+underpaid at signing to big overpays now. 
 
 ### Results: random forest on the test set (contracts signed 2024 to 2026)
 | Version | Change | MAE | RMSE | vs. baseline |
@@ -120,8 +123,6 @@ WR1, produced like WR3"
 - Tier contracts by percent gap as well as dollars.
 - Show uncertainty
 - Move market formula and 0.03 hybrid rule into shared functions
-- Click a player to see his photo and past season stats and teams.
-- Team salary cap chart: cap used and whats left, by position.
 
 ## App (in progress)
 `app/app.R` is a Shiny app with three views:
@@ -162,6 +163,11 @@ games to project.
 delcine that the market may price in.
 - `07_projections.R` now has `upcoming_deals(raw, pos)` function, checked it to
 see if it preproduces the WR list exactly
+- Verdict now: for running contracts, "Verdict now" and "Gap now" re-judge the
+deal with the player's last two seasons, blended with the at signing value by
+games played (games / (games + 17)), so one injured or bad year doesn't swing
+it too far. The profile card shows "At signing" vs "now". `10_value_now.R` does
+this for every position with one `value_now()` call (`R/value_now_helpers.R`).
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
@@ -171,8 +177,7 @@ Players without enough recent games to project are listed as "No projection"
 rather than not showing up.
 
 Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, 
-`09_player_profiles.R` then open app/app.R` and click Run App.
+`09_player_profiles.R`, `10_value_now.R` then open app/app.R` and click Run App.
 
 ## Positions: WR and TE
 - TE adds snap share features
-- Upcoming free agents is still WR only for now.

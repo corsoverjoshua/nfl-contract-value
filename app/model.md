@@ -82,7 +82,8 @@ improved it by 6%.
 above the highest pay it was trained on. 
 
 ## What it can't see
-- Injuries, scheme fit, guarantees and contract structure. 
+- Injuries, scheme fit, team leader/culture guy guarantees and contract 
+structure. 
 - Dead money so the team cap totals cover active contracts only.
 - The WR star cutoff (3% of the cap) was chosen by reasoning and not separate
 data.

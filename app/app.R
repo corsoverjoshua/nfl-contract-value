@@ -70,8 +70,8 @@ show_table <- function(df) {
       Through = (through),
       `Paid ($M/yr)` = paid_m,
       `Model ($M/yr)` = model_m,
-      Verdict = verdict,
-      `Gap ($M)` = value_gap_m,
+      `Verdict at signing` = verdict,
+      `Gap at signing ($M)` = value_gap_m,
       `Verdict now` = verdict_now,
       `Gap now ($M)` = gap_now_m
     )
@@ -291,9 +291,9 @@ server <- function(input, output, session) {
      ) |>
        layout(
          xaxis = list(title = "Cap dollars on active contracts ($M)"),
-         yaxis = list(title = "") |>
+         yaxis = list(title = "") 
+         ) |>
            event_register("plotly_click")
-       )
   })
   
   output$cap_group_title <- renderText({
@@ -311,16 +311,18 @@ server <- function(input, output, session) {
     # Current WR verdicts, one per player, sit next to cap hit
     verdicts <- keep_current(contracts) |>
       distinct(gsis_id, .keep_all = TRUE) |>
-      select(gsis_id, verdict, value_gap_m)
+      select(gsis_id, verdict, value_gap_m, verdict_now, gap_now_m)
     
     players <- cap_rows() |>
       left_join(verdicts, by = "gsis_id") |>
       transmute(Player = player, Pos = position, `Cap hit ($M)` = round(cap_m, 2),
-               Verdict = verdict, `Gap ($M)` = round(value_gap_m, 1))
+               `Verdict at signing` = verdict, 
+               `Gap at signing ($M)` = round(value_gap_m, 1), `Verdict now` =
+                 verdict_now, `Gap now ($M)` = round(gap_now_m, 1))
     
     # Only positions with a model get verdict and clickable profile
     has_model <- cap_group() %in% contracts$position
-    if (!has_model) players <- select(players, -Verdict, -`Gap ($M)`)
+    if (!has_model) players <- select(players, Player, Pos, `Cap hit ($M)`)
     clean_table(players, selection = if (has_model) "single" else "none")
   })
   
