@@ -23,3 +23,20 @@ market_next <- function(raw, pos, season) {
     summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
   tibble(year_signed = season + 1, market_prev = max(top5$top5_avg))
 }
+
+predict_value_now <- function(features, model, model_market = NULL,
+                              star_cutoff = Inf) {
+  pred_rf <- predict(model,
+                     data = features)$predictions
+  
+  value<- pred_rf
+  if (!is.null (model_market))
+  {
+    pred_market <- predict(model_market,
+                           data = features)$predictions * features$market_prev
+    
+    value <- if_else(pred_rf >= star_cutoff, pred_market, pred_rf)
+  }
+  features |>
+    mutate(value_now_pct = value)
+}

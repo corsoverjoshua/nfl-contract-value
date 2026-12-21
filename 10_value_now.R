@@ -30,16 +30,11 @@ rf_final <- readRDS("models/rf_final.rds")
 rf_final_market <- readRDS("models/rf_final_market.rds")
 
 wr_now <- wr_now_features |>
-  mutate(pred_rf = predict(rf_final, data = wr_now_features)$predictions,
-         pred_market = predict(rf_final_market, data = wr_now_features)$
-           predictions * market_prev, value_now_pct = if_else(pred_rf >= 0.03,
-                                                              pred_market,
-                                                              pred_rf)
-         ) |>
-  select(gsis_id, value_now_pct, games) |>
-  inner_join(wr_active |> select(gsis_id, player, apy_cap_pct, value_gap_m),
-              by = "gsis_id") |>
-  mutate(gap_now_m = (apy_cap_pct - value_now_pct) * cap_now)
+  predict_value_now(rf_final, rf_final_market, star_cutoff = 0.03) |>
+  select(gsis_id, value_now_pct, games)|>
+  inner_join(wr_active |>
+               select(gsis_id, player, apy_cap_pct, value_gap_m),
+             by = "gsis_id")
 
 # Trust the latest two seasons in proportion to games played
 wr_now <- wr_now |>
@@ -66,11 +61,11 @@ te_market_next, k = 4, snaps = snap_stats)
 te_rf_final <- readRDS("models/te_rf_final.rds")
 
 te_now <- te_now_features |>
-  mutate(value_now_pct = predict(te_rf_final, data = te_now_features)$
-                                 predictions) |>
-           select(gsis_id, value_now_pct, games) |>
-           inner_join(te_active |> select(gsis_id, player, apy_cap_pct, 
-                                          value_gap_m), by = "gsis_id")
+  predict_value_now(te_rf_final) |>
+  select(gsis_id, value_now_pct, games) |>
+  inner_join(te_active |>
+               select(gsis_id, player, apy_cap_pct, value_gap_m),
+             by = "gsis_id")
 
 te_now <- te_now |>
   blend_value_now()
