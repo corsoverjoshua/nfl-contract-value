@@ -4,7 +4,9 @@ library(nflreadr)
 # Everyone the app can show
 app_players <-
   unique(c(readRDS("app/data/wr_value.rds")$gsis_id,
-           readRDS("app/data/wr_rookie_deals.rds")$gsis_id))
+           readRDS("app/data/wr_rookie_deals.rds")$gsis_id,
+           readRDS("app/data/te_value.rds")$gsis_id,
+           readRDS("app/data/te_rookie_deals.rds")$gsis_id))
 
 player_seasons <- load_player_stats(2014:2026,
                                     summary_level = "reg") |>
