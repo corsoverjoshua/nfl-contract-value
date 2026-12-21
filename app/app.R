@@ -30,7 +30,8 @@ readRDS("data/te_value.rds")) |>
   ) |>
   bind_rows(rookie_deals)
 
-upcoming <- readRDS("data/wr_upcoming.rds")
+upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
+                      readRDS("data/te_upcoming.rds"))
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
 # Drop down choices come from the data, new teams or positions automatic
@@ -113,7 +114,7 @@ ui <- fluidPage(
     ),
     tabPanel(
       "Upcoming free agents",
-      p("WRs whose contracts end after the ", current_season, " season, with the
+      p("Players whose contracts end after the ", current_season, " season, with the
         model's projected next contract. ", "Dollars are at the 2026 salary cap
         ($301.2M).", " A blank projection means not enough recent games to 
         project."),
