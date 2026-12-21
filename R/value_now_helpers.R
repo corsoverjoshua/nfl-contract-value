@@ -15,3 +15,11 @@ now_input <- function(active, raw, season) {
     transmute(player, team, gsis_id, draft_year, draft_round, 
               year_signed = season + 1)
 }
+
+market_next <- function(raw, pos, season) {
+  top5 <- raw |>
+    filter(position == pos, year_signed %in% c(season - 1, season)) |>
+    group_by(year_signed) |>
+    summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
+  tibble(year_signed = season + 1, market_prev = max(top5$top5_avg))
+}

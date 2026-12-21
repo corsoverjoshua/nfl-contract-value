@@ -21,13 +21,7 @@ wr_active <- readRDS("app/data/wr_value.rds") |>
 wr_now_input <- now_input(wr_active, raw, current_season)
 
 # WR market for next year, same as 07
-top5 <- raw |>
-  filter(position == "WR", year_signed %in% c(current_season - 1, 
-                                             current_season)) |>
-  group_by(year_signed) |>
-  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
-wr_market_next <- tibble(year_signed = current_season + 1, 
-                         market_prev = max(top5$top5_avg))
+wr_market_next <- market_next(raw, "WR", current_season)
 
 wr_now_features <- build_wr_features(wr_now_input, receiving_stats, players,
                                      wr_market_next, k = 4)
@@ -64,14 +58,7 @@ te_active <- readRDS("app/data/te_value.rds") |>
 
 te_now_input <- now_input(te_active, raw, current_season)
 
-top5_te <- raw |>
-  filter(position == "TE", year_signed %in% c(current_season - 1, 
-                                              current_season)) |>
-  group_by(year_signed) |>
-  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
-
-te_market_next <- tibble(year_signed = current_season + 1,
-                         market_prev = max(top5_te$top5_avg))
+te_market_next <- market_next(raw, "TE", current_season)
 
 te_now_features <- build_features(te_now_input, receiving_stats, players,
 te_market_next, k = 4, snaps = snap_stats)
