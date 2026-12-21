@@ -13,34 +13,16 @@ current_season <- 2026
 raw <- load_contracts()
 players <- load_players() |> select(gsis_id, birth_date)
 
-# Active vet deals in the model judged at signing
-wr_active <- readRDS("app/data/wr_value.rds") |> 
-  filter(is_active, through >= current_season)
-
-# Draft info per player, and a "signing" next year so features use 2025-2026
-wr_now_input <- now_input(wr_active, raw, current_season)
-
-# WR market for next year, same as 07
-wr_market_next <- market_next(raw, "WR", current_season)
-
-wr_now_features <- build_wr_features(wr_now_input, receiving_stats, players,
-                                     wr_market_next, k = 4)
-
+#----- WR -----
 rf_final <- readRDS("models/rf_final.rds")
 rf_final_market <- readRDS("models/rf_final_market.rds")
 
-wr_now <- wr_now_features |>
-  predict_value_now(rf_final, rf_final_market, star_cutoff = 0.03) |>
-  select(gsis_id, value_now_pct, games)|>
-  inner_join(wr_active |>
-               select(gsis_id, player, apy_cap_pct, value_gap_m),
-             by = "gsis_id")
+# Re-judge active WR deals with 2025-26 stats, blended by games played
+wr_now <- value_now("WR", "app/data/wr_value.rds", raw, receiving_stats, players,
+                    current_season, rf_final, rf_final_market, 
+                    star_cutoff = 0.03)
 
-# Trust the latest two seasons in proportion to games played
-wr_now <- wr_now |>
-  blend_value_now()
-
-wr_value_now <- wr_now |>
+wr_value_now <- wr_now |> 
   mutate(value_now_m = value_blend_pct * cap_now) |>
   select(gsis_id, value_now_m, gap_now_m)
 

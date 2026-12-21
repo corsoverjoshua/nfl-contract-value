@@ -40,3 +40,19 @@ predict_value_now <- function(features, model, model_market = NULL,
   features |>
     mutate(value_now_pct = value)
 }
+
+value_now <- function(pos, value_file, raw, receiving_stats, players, season,
+                      model, model_market = NULL, star_cutoff = Inf, 
+                      snaps = NULL) {
+  active <- readRDS(value_file) |> filter(is_active, through >= season)
+  features <- now_input(active, raw, season) |>
+  build_features(receiving_stats, players, market_next(raw, pos, season),
+                 k = 4, snaps = snaps)
+  
+  features |>
+    predict_value_now(model, model_market, star_cutoff) |>
+    select(gsis_id, value_now_pct, games) |>
+    inner_join(active |>
+               select(gsis_id, player, apy_cap_pct, value_gap_m), 
+               by = "gsis_id") |> blend_value_now()
+}
