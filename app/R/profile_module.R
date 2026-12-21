@@ -25,8 +25,12 @@ profileServer <- function(id, selected, player_seasons, current_deals) {
       line <- if (nrow(deal) == 0) NULL else {
         gap <- if (is.na(deal$value_gap_m)) "" else
           sprintf(" (gap %+.1f $M)", deal$value_gap_m)
+        label <- if (is.na(deal$value_gap_m)) ""
+        else "At signing: "
+        now <- if (is.na(deal$gap_now_m)) "" else
+        sprintf(" | Now: %s (gap %+.1f $M)", deal$verdict_now, deal$gap_now_m)
         p(paste0(deal$team, " | Signed ", deal$year_signed, ", through ",
-                 deal$through, " | ", deal$verdict, gap))
+                 deal$through, " | ", label, deal$verdict, gap, now))
       }
       
       tagList(if (!is.na(photo)) img(src = photo, height = 120), h3(pl$player),
