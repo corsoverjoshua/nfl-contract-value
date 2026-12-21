@@ -34,6 +34,16 @@ upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
                       readRDS("data/te_upcoming.rds"))
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
+value_now <- bind_rows(readRDS("data/wr_value_now.rds"),
+                       readRDS("data/te_value_now.rds"))
+
+contracts <- contracts |>
+  left_join(value_now, by = "gsis_id") |>
+  mutate(gap_now_m = if_else(is_active & through >= current_season, gap_now_m,
+                             NA),
+         value_now_m = if_else(is_active & through >= current_season, 
+                               value_now_m, NA))
+
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
 position_choices <- sort(unique(contracts$position))
@@ -46,7 +56,8 @@ show_table <- function(df) {
       year_signed = as.character(year_signed),
       through = as.character(through),
       paid_m = round(apy_cap_pct * cap_now, 1),
-      model_m = round(apy_cap_pct * cap_now - value_gap_m, 1)
+      model_m = round(apy_cap_pct * cap_now - value_gap_m, 1),
+      gap_now_m = round(gap_now_m, 1)
     ) |>
     select(
       Player = player,
@@ -57,7 +68,8 @@ show_table <- function(df) {
       `Paid ($M/yr)` = paid_m,
       `Model ($M/yr)` = model_m,
       Verdict = verdict,
-      `Gap ($M)` = value_gap_m
+      `Gap ($M)` = value_gap_m,
+      `Gap now ($M)` = gap_now_m
     )
 }
 
