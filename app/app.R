@@ -12,6 +12,7 @@ other_label <- "Dead money, cap space and other"
 team_cap_players <- readRDS("data/team_cap_players.rds")
 player_seasons <- readRDS("data/player_seasons.rds")
 teams <- readRDS("data/teams.rds")
+team_cap_otc <- readRDS("data/team_cap_otc.rds")
 
 verdict_from_gap <- function(gap) {
   case_when(gap >= 3 ~ "Big overpay",
@@ -236,12 +237,11 @@ server <- function(input, output, session) {
   output$cap_header <- renderUI(team_header(input$cap_team))
   
   output$cap_summary <- renderText({
-    tc <- team_cap |> filter(team == input$cap_team)
-    sprintf("2026 cap: $%.1fM | Active contracts: $%.1fM | %s: $%.1fM",
-            cap_total,
-            sum(tc$cap_m[tc$pos_group != other_label]),
-            other_label,
-            sum(tc$cap_m[tc$pos_group == other_label]))
+    o <- team_cap_otc |>
+      filter(team == input$cap_team, season == current_season)
+    sprintf("%d: Active contracts $%.1fM | Dead money $%.1fM | Cap space 
+            $%.1fM (Over the Cap, Dec 21 2026)", current_season, o$active,
+            o$dead_money, o$cap_space)
   })
   
  # The selected position group : NULL means no selection and every bar blue

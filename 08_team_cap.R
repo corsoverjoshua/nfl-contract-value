@@ -68,3 +68,12 @@ stopifnot(abs(sum(team_cap_players$cap_m, na.rm = TRUE) - sum(active_cap$cap_m))
           < 0.01)
 
 saveRDS(team_cap_players, "app/data/team_cap_players.rds")
+
+# OTC team totals (Hand copied from Dec 21 2026) shows cap space and dead money
+otc_cap <- readr::read_csv("inputs/otc_cap_space.csv") |>
+  mutate(across(c(cap_space, active, dead_money), \(x) x / 1e6))
+
+stopifnot(nrow(otc_cap) == 64,
+          all(otc_cap$team %in% readRDS("app/data/teams.rds")$team))
+
+saveRDS(otc_cap, "app/data/team_cap_otc.rds")
