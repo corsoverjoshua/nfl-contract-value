@@ -263,7 +263,8 @@ server <- function(input, output, session) {
   
   output$cap_chart <- renderPlotly({
     groups <- team_cap |>
-      filter(team == input$cap_team, pos_group != other_label) |>
+      filter(team == input$cap_team, season == as.numeric(input$cap_season),
+             pos_group != other_label) |>
       arrange(desc(cap_m)) |>
       group_by(pos_group) |>
       summarise(
@@ -294,7 +295,8 @@ server <- function(input, output, session) {
        hoverinfo = "text"
      ) |>
        layout(
-         xaxis = list(title = "2026 cap dollars on active contracts ($M)"),
+         xaxis = list(title = paste(input$cap_season, "cap dollars on active 
+                                    contracts ($M)")),
          yaxis = list(title = "") 
          ) |>
            event_register("plotly_click")
@@ -302,13 +304,14 @@ server <- function(input, output, session) {
   
   output$cap_group_title <- renderText({
     if (is.null(cap_group())) "Click a bar to see the players in that group"
-    else paste(input$cap_team, cap_group(), "contracts in", current_season)
+    else paste(input$cap_team, cap_group(), "contracts in", input$cap_season)
   })
   
   cap_rows <- reactive({
     req(cap_group())
     team_cap_players |>
-      filter(team == input$cap_team, pos_group == cap_group())
+      filter(team == input$cap_team, season == as.numeric(input$cap_season),
+             pos_group == cap_group())
   })
   
   output$cap_players <- renderDT({
