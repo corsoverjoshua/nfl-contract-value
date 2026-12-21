@@ -18,11 +18,7 @@ wr_active <- readRDS("app/data/wr_value.rds") |>
   filter(is_active, through >= current_season)
 
 # Draft info per player, and a "signing" next year so features use 2025-2026
-wr_now_input <- raw |>
-  filter(gsis_id %in% wr_active$gsis_id) |>
-  distinct(gsis_id, .keep_all = TRUE) |>
-  transmute(player, team, gsis_id, draft_year, draft_round, 
-            year_signed = current_season + 1)
+wr_now_input <- now_input(wr_active, raw, current_season)
 
 # WR market for next year, same as 07
 top5 <- raw |>
@@ -66,11 +62,7 @@ nrow(wr_value_now)
 te_active <- readRDS("app/data/te_value.rds") |>
   filter(is_active, through >= current_season)
 
-te_now_input <- raw |>
-  filter(gsis_id %in% te_active$gsis_id) |>
-  distinct(gsis_id, .keep_all = TRUE) |>
-  transmute(player, team, gsis_id, draft_year, draft_round, year_signed = 
-              current_season + 1)
+te_now_input <- now_input(te_active, raw, current_season)
 
 top5_te <- raw |>
   filter(position == "TE", year_signed %in% c(current_season - 1, 
