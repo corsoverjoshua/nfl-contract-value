@@ -164,3 +164,7 @@ rather than not showing up.
 
 Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, 
 `09_player_profiles.R` then open app/app.R` and click Run App.
+
+## Positions: WR and TE
+- TE adds snap share features
+- Upcoming free agents is still WR only for now.
