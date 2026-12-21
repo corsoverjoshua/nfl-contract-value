@@ -154,6 +154,14 @@ as arguments so it had no hidden dependencies.
 empty when you click on a different position
 - All tables share (`clean_table()`) which makes it sortable, searchable, 25
 rows per page.
+- Upcoming free agents (WR + TE): players whose deals end after 2026 with a 
+projected next contract at the 2026 cap. TE uses its own model (receiving +
+snap share, plain random forest); WR still uses hybrid. 89 TEs, 67 with enough
+games to project.
+- Older TEs likely to project too high because model can't see age driven 
+delcine that the market may price in.
+- `07_projections.R` now has `upcoming_deals(raw, pos)` function, checked it to
+see if it preproduces the WR list exactly
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
