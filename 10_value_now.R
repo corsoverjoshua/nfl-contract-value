@@ -30,27 +30,11 @@ saveRDS(wr_value_now, "app/data/wr_value_now.rds")
 nrow(wr_value_now)
 
 # ----- TE -----
-te_active <- readRDS("app/data/te_value.rds") |>
-  filter(is_active, through >= current_season)
-
-te_now_input <- now_input(te_active, raw, current_season)
-
-te_market_next <- market_next(raw, "TE", current_season)
-
-te_now_features <- build_features(te_now_input, receiving_stats, players,
-te_market_next, k = 4, snaps = snap_stats)
-
 te_rf_final <- readRDS("models/te_rf_final.rds")
 
-te_now <- te_now_features |>
-  predict_value_now(te_rf_final) |>
-  select(gsis_id, value_now_pct, games) |>
-  inner_join(te_active |>
-               select(gsis_id, player, apy_cap_pct, value_gap_m),
-             by = "gsis_id")
-
-te_now <- te_now |>
-  blend_value_now()
+# TE: plain forest, needs snap stats
+te_now <- value_now("TE", "app/data/te_value.rds", raw, receiving_stats, players,
+                    current_season, te_rf_final, snaps = snap_stats)
 
 te_value_now <- te_now |>
   mutate(value_now_m = value_blend_pct * cap_now) |>
