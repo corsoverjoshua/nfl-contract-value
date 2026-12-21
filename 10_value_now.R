@@ -7,6 +7,7 @@ library(ranger)
 source("R/contract_helpers.R")
 source("03_player_stats.R")
 source("R/feature_helpers.R")
+source("R/value_now_helpers.R")
 
 current_season <- 2026
 raw <- load_contracts()
@@ -52,10 +53,7 @@ wr_now <- wr_now_features |>
 
 # Trust the latest two seasons in proportion to games played
 wr_now <- wr_now |>
-  mutate(value_signing_pct = apy_cap_pct - value_gap_m / cap_now,
-         weight_now = games / (games + 17), value_blend_pct = weight_now *
-           value_now_pct + (1 - weight_now) * value_signing_pct, gap_now_m = 
-           (apy_cap_pct - value_blend_pct) * cap_now)
+  blend_value_now()
 
 wr_value_now <- wr_now |>
   mutate(value_now_m = value_blend_pct * cap_now) |>
@@ -96,11 +94,7 @@ te_now <- te_now_features |>
                                           value_gap_m), by = "gsis_id")
 
 te_now <- te_now |>
-  mutate(value_signing_pct = apy_cap_pct - value_gap_m / cap_now, weight_now =
-           games / (games + 17), value_blend_pct = weight_now * value_now_pct +
-           (1 - weight_now) * value_signing_pct, 
-         gap_now_m = (apy_cap_pct - value_blend_pct)
-         * cap_now, change = gap_now_m - value_gap_m)
+  blend_value_now()
 
 te_value_now <- te_now |>
   mutate(value_now_m = value_blend_pct * cap_now) |>
