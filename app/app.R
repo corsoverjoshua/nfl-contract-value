@@ -13,6 +13,14 @@ team_cap_players <- readRDS("data/team_cap_players.rds")
 player_seasons <- readRDS("data/player_seasons.rds")
 teams <- readRDS("data/teams.rds")
 
+verdict_from_gap <- function(gap) {
+  case_when(gap >= 3 ~ "Big overpay",
+            gap >= 1.4 ~ "Overpaid",
+            gap > -1.4 ~ "Fair deal",
+            gap > -3 ~ "Underpaid",
+            gap <= -3 ~ "Big bargain")
+}
+
 # Load data once, when app starts
 rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
                           readRDS("data/te_rookie_deals.rds"))
@@ -20,14 +28,8 @@ rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
 contracts <- bind_rows(readRDS("data/wr_value.rds"),
 readRDS("data/te_value.rds")) |>
   mutate(
-    verdict = case_when(
-      value_gap_m >= 3     ~ "Big overpay",
-      value_gap_m >= 1.4  ~ "Overpaid",
-      value_gap_m > -1.4  ~ "Fair deal",
-      value_gap_m > -3     ~ "Underpaid",
-      value_gap_m <= -3    ~ "Big bargain"
-    )
-  ) |>
+    verdict = verdict_from_gap(value_gap_m)
+    ) |>
   bind_rows(rookie_deals)
 
 upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
@@ -42,7 +44,8 @@ contracts <- contracts |>
   mutate(gap_now_m = if_else(is_active & through >= current_season, gap_now_m,
                              NA),
          value_now_m = if_else(is_active & through >= current_season, 
-                               value_now_m, NA))
+                               value_now_m, NA),
+         verdict_now = verdict_from_gap(gap_now_m))
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
@@ -69,6 +72,7 @@ show_table <- function(df) {
       `Model ($M/yr)` = model_m,
       Verdict = verdict,
       `Gap ($M)` = value_gap_m,
+      `Verdict now` = verdict_now,
       `Gap now ($M)` = gap_now_m
     )
 }
