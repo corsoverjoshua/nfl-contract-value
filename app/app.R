@@ -14,7 +14,11 @@ player_seasons <- readRDS("data/player_seasons.rds")
 teams <- readRDS("data/teams.rds")
 
 # Load data once, when app starts
-contracts <- readRDS("data/wr_value.rds") |>
+rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
+                          readRDS("data/te_rookie_deals.rds"))
+
+contracts <- bind_rows(readRDS("data/wr_value.rds"),
+readRDS("data/te_value.rds")) |>
   mutate(
     verdict = case_when(
       value_gap_m >= 3     ~ "Big overpay",
@@ -23,7 +27,8 @@ contracts <- readRDS("data/wr_value.rds") |>
       value_gap_m > -3     ~ "Underpaid",
       value_gap_m <= -3    ~ "Big bargain"
     )
-  )
+  ) |>
+  bind_rows(rookie_deals)
 
 upcoming <- readRDS("data/wr_upcoming.rds")
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
@@ -311,16 +316,5 @@ server <- function(input, output, session) {
                 keep_current(contracts))
 }
 
-rookie_deals <- readRDS("data/wr_rookie_deals.rds")
-
-contracts <- readRDS("data/wr_value.rds") |>
-  # existing tiers unchanged
-  mutate(verdict = case_when(value_gap_m >= 3     ~ "Big overpay",
-                             value_gap_m >= 1.4  ~ "Overpaid",
-                             value_gap_m > -1.4  ~ "Fair deal",
-                             value_gap_m > -3     ~ "Underpaid",
-                             value_gap_m <= -3    ~ "Big bargain"
-                    )) |> 
-  bind_rows(rookie_deals)
 
 shinyApp(ui, server)
