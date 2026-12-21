@@ -80,3 +80,56 @@ wr_upcoming <- upcoming |>
 
 stopifnot(nrow(wr_upcoming) == nrow(upcoming))
 saveRDS(wr_upcoming, "app/data/wr_upcoming.rds")
+
+# ----- Tight ends ----- 
+# Each active player's current deal that ends this season, for one position
+upcoming_deals <- function(raw, pos) {
+  raw |>
+    filter (position == pos, is_active, !is.na(gsis_id)) |>
+    arrange (gsis_id, desc(year_signed), desc(apy)) |>
+    distinct(gsis_id, .keep_all = TRUE) |>
+    
+    left_join(contract_ends(raw, pos), by = "gsis_id") |>
+    filter(contract_end == current_season) |>
+    mutate(rookie_deal = !is.na(draft_year) & year_signed == draft_year) |>
+    select(player, gsis_id, team, year_signed, draft_year, draft_round, apy,
+           apy_cap_pct, rookie_deal, contract_end)
+}
+
+te_upcoming_deals <- upcoming_deals(raw, "TE")
+
+top5_te <- raw |>
+  filter(position == "TE", year_signed %in% c(current_season - 1,
+                                              current_season)) |>
+  group_by(year_signed) |>
+  summarise(top5_avg = mean(sort(apy_cap_pct, decreasing = TRUE)[1:5]))
+
+te_market_next <- tibble(year_signed = current_season + 1, market_prev = 
+                           max(top5_te$top5_avg))
+
+# Next contract would start next year, so deatures use 2 seasons before
+te_upcoming_features <- te_upcoming_deals |>
+  mutate(year_signed = current_season + 1) |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         rookie_deal) |>
+
+  build_features(receiving_stats, players, te_market_next, k = 4, 
+                 snaps = snap_stats)
+
+te_rf_final <- readRDS("models/te_rf_final.rds")
+
+te_projections <- te_upcoming_features |>
+  mutate(projected_cap_pct = predict(te_rf_final, data = te_upcoming_features)$
+           predictions, projected_m = projected_cap_pct * cap_now)
+
+te_upcoming <- te_upcoming_deals |>
+  select(player, gsis_id, year_signed, apy_cap_pct, rookie_deal) |>
+  
+  left_join(current_teams(raw, "TE"), by = "gsis_id") |>
+  left_join(te_projections |> select(gsis_id, yards_per_game, games,
+                                     projected_cap_pct, projected_m), by = 
+              "gsis_id") |>
+  mutate(position = "TE")
+
+stopifnot(nrow(te_upcoming) == nrow(te_upcoming_deals))
+saveRDS(te_upcoming, "app/data/te_upcoming.rds")
