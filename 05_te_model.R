@@ -14,7 +14,7 @@ nrow(train); nrow(test)
 # Model A: receiving stats only
 f_rec <- c("yards_per_game", "targets_per_game", "tds_per_game",
            "epa_per_game", "last_season_ypg", "last_games", "draft_round",
-           "undrafted", "years_exp", "age")
+           "undrafted", "years_exp", "age", "seasons_played")
 
 # Model B: add snap features
 f_snap <- c(f_rec, "snap_pct", "last_snap_pct", "targets_per_snap")
