@@ -110,9 +110,6 @@ upside or decline
 - Errors are bigger on expensive contracts, so gaps on stars are less certain
 - Projections for players coming off rookie deals extrapolate from a model
 trained on veteran contracts, so they are less certain.
-- OverTheCap data does not have dead money. Cut or traded players disappear
-from their old team's 2026 numbers (ex: Tyreek Hill). So the gray is labeled
-"Dead money, cap space and other" instead of acting like the split is known.
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
@@ -168,6 +165,9 @@ deal with the player's last two seasons, blended with the at signing value by
 games played (games / (games + 17)), so one injured or bad year doesn't swing
 it too far. The profile card shows "At signing" vs "now". `10_value_now.R` does
 this for every position with one `value_now()` call (`R/value_now_helpers.R`).
+- Team cap showss 2026 or 2027. Bars come from each player's cap hit that season.
+The summary (active, dead money, cap space) is hand copied from Over the Cap team
+table. 2027 uses OTC projected $327M cap.
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
