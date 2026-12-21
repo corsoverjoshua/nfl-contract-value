@@ -146,6 +146,8 @@ ui <- fluidPage(
     tabPanel(
       "Team cap",
       selectInput("cap_team", "Pick a team", choices = team_choices),
+      radioButtons("cap_season", "Season", choices = c(2026, 2027),
+                   inline = TRUE),
       uiOutput("cap_header"),
       textOutput("cap_summary"),
       plotlyOutput("cap_chart"),
@@ -237,10 +239,12 @@ server <- function(input, output, session) {
   output$cap_header <- renderUI(team_header(input$cap_team))
   
   output$cap_summary <- renderText({
+    year <- as.numeric(input$cap_season)
     o <- team_cap_otc |>
-      filter(team == input$cap_team, season == current_season)
-    sprintf("%d: Active contracts $%.1fM | Dead money $%.1fM | Cap space 
-            $%.1fM (Over the Cap, Dec 21 2026)", current_season, o$active,
+      filter(team == input$cap_team, season == year)
+    note <- if (year > current_season) " (projected cap $327M)" else ""
+    sprintf("%d%s: Active contracts $%.1fM | Dead money $%.1fM | Cap space 
+            $%.1fM (Over the Cap, Dec 21 2026)", year, note, o$active,
             o$dead_money, o$cap_space)
   })
   
@@ -290,7 +294,7 @@ server <- function(input, output, session) {
        hoverinfo = "text"
      ) |>
        layout(
-         xaxis = list(title = "Cap dollars on active contracts ($M)"),
+         xaxis = list(title = "2026 cap dollars on active contracts ($M)"),
          yaxis = list(title = "") 
          ) |>
            event_register("plotly_click")
