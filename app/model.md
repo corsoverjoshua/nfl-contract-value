@@ -16,6 +16,25 @@ comparable due to this correction. Dollar figures use the 2026 cap ($301.2M)
 - **Over/underpaid:** $1.4M to $3M off.
 - **Big overpay/bargain:** more than $3M in either direction.
 
+## How deals have aged ("Verdict now")
+
+The main verdict judhes a contract on the day it was signed: given what the 
+player had done, was the price fair then? Players change after they sign, so 
+for contracts still running we ask another question, what would he be worth
+if he signed today? (based on the last two seasons).
+
+One bad or injured year should not erase the original judgement, so the two 
+values are blended together. Recent seasons count in proportion to games
+played: weight = games / (games + 17). A player with 34 games over the two 
+seasons get around two-thirds weight on recent form. A player with 8 games gets
+around one-third.
+
+"Verdict now" uses the same tiers as the main verdict. 
+
+**Read with care:** the 2026 season is still in progress. Missed games from
+injury look the same as a decline because the modle has no injury data.
+Rookie deals are not judged. 
+
 ## Wide receivers
 **Inputs:** production per game (shrunk toward the average for smaller samples),
 last season's yards per game, games played, age, years of experience, and
