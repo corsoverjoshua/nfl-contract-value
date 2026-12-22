@@ -39,9 +39,16 @@ profileServer <- function(id, selected, player_seasons, current_deals) {
     
     output$stats <- renderTable({
       validate(need(nrow(seasons()) > 0, "No regular season stats on record."))
-      seasons() |>
-        select(Season = season, Team = team, Games = games, Targets = targets,
-               Rec = receptions, Yards = yards, TD = tds)
+      if (identical(selected()$position, "RB")){
+        seasons() |>
+          select(Season = season, Team = team, Games = games, Carries = carries,
+                 `Rush yds` = rush_yards, `Rush TD` = rush_tds, 
+                 Rec = receptions, `Rec yds` = yards, `Rec TD` = tds) 
+      } else {
+        seasons() |>
+          select(Season = season, Team = team, Games = games, Targets = targets,
+                 Rec = receptions, Yards = yards, TD = tds) 
+      }
     })
   })
 }
