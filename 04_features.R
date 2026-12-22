@@ -50,6 +50,7 @@ players <- load_players() |>
 # past years 
 wr_market <- pos_market(contracts, "WR")
 te_market <- pos_market(contracts, "TE")
+rb_market <- pos_market(contracts, "RB")
 
 # Shrinkage: pad each player with k empty games so tiny samples cant look good
 k <- 4
@@ -112,3 +113,32 @@ ggplot(te_features, aes(x = snap_pct, y = apy_cap_pct)) +
        y = "Contract APY as % of cap")
 
 saveRDS(te_features, "data/te_features.rds")
+
+# ----- Running Backs -----
+
+# One contract per player per year
+rb_contracts_clean <- rb_contracts |>
+  group_by(gsis_id, year_signed) |>
+  slice_max(apy, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+rb_cols <- rb_contracts_clean |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         apy_cap_pct)
+
+rb_features <- build_features(rb_cols, receiving_stats, players, rb_market,
+                              k = k, snaps = snap_stats, 
+                              rushing = rushing_stats) |>
+  mutate(pay_vs_market = apy_cap_pct / market_prev)
+
+nrow(rb_features)
+summary(select(rb_features, apy_cap_pct, touches_per_game, rush_ypg,
+               explosive_rate, snap_pct, age))
+
+ggplot(rb_features, aes(x = touches_per_game, y = apy_cap_pct)) +
+  geom_point(alpha = 0.3) + geom_smooth(method = "loess") +
+  labs(title = "Do RBs with more touches get paid more?", 
+       x = "touches per game (prior 2 seasons)",
+       y = "Contract APY as % of cap")
+
+saveRDS(rb_features, "data/rb_features.rds")

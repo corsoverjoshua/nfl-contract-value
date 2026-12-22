@@ -3,7 +3,7 @@
 # snap_stats to add snap features
 
 build_features <- function(deals, receiving_stats, players, market,
-                              k = 4, snaps = NULL) {
+                              k = 4, snaps = NULL, rushing = NULL) {
   two_season_stats <- deals |>
     select(gsis_id, year_signed) |>
     inner_join(receiving_stats, by = c("gsis_id" = "player_id"),
@@ -67,6 +67,40 @@ features <- features |>
   mutate(targets_per_snap = if_else(offense_snaps > 0, targets / 
                                       offense_snaps, 0))
 }
+  
+  if (!is.null(rushing)) {
+    rush_window <- deals |> 
+      select(gsis_id, year_signed) |>
+      inner_join(rushing, by = c("gsis_id" = "player_id"),
+                 relationship = "many-to-many") |>
+      filter(season >= year_signed -2,
+             season <= year_signed - 1) |>
+      group_by(gsis_id, year_signed) |>
+      summarise(
+        last_rush_yards = sum(rushing_yards[season == year_signed -1]),
+        carries = sum(carries),
+        rush_yards = sum(rushing_yards),
+        rush_tds = sum(rushing_tds),
+        rush_epa = sum(rushing_epa, na.rm = TRUE),
+        fumbles_lost = sum(rushing_fumbles_lost),
+        rush_12 = sum(rushing_12),
+        .groups = "drop"
+      )
+    
+    features <- features |>
+      inner_join(rush_window, by = c("gsis_id", "year_signed")) |>
+      mutate(
+        carries_per_game = carries / (games + k),
+        rush_ypg = rush_yards / (games + k),
+        rush_tds_per_game = rush_tds / (games + k),
+        rush_epa_per_game = rush_epa / (games + k),
+        fumbles_per_game = fumbles_lost / (games + k),
+        touches_per_game = (carries + receptions) / (games + k),
+        last_rush_ypg = last_rush_yards / (last_games + k),
+        explosive_rate = rush_12 / (carries + 20)
+      )
+  }
+  
   features
 }
 
