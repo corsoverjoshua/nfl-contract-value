@@ -43,11 +43,11 @@ predict_value_now <- function(features, model, model_market = NULL,
 
 value_now <- function(pos, value_file, raw, receiving_stats, players, season,
                       model, model_market = NULL, star_cutoff = Inf, 
-                      snaps = NULL) {
+                      snaps = NULL, rushing = NULL) {
   active <- readRDS(value_file) |> filter(is_active, through >= season)
   features <- now_input(active, raw, season) |>
   build_features(receiving_stats, players, market_next(raw, pos, season),
-                 k = 4, snaps = snaps)
+                 k = 4, snaps = snaps, rushing = rushing)
   
   features |>
     predict_value_now(model, model_market, star_cutoff) |>

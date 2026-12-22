@@ -10,9 +10,9 @@ rank_position <- function(pos, features_df, features, raw, manual_teams) {
   set.seed(42)
   rf_final_market <- ranger(f_rel, data = features_df, num.trees = 500)
   
-  cutoff <- star_cutoff_for(pos) # WR 0.03, TE Inf
+  cutoff <- star_cutoff_for(pos) # WR 0.03, TE Inf, RB Inf
   
-  # Out of bad predictions combined with the hybrid rule
+  # Out-of-bag predictions combined with the hybrid rule
   value <- features_df |>
     mutate(
       pred_rf = rf_final$predictions,
