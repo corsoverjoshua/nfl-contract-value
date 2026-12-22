@@ -167,7 +167,16 @@ ui <- fluidPage(
     ),
     tabPanel("How the model works",
              includeMarkdown("model.md"))
+  ),
+  tags$footer(
+    style = "margin-top : 40px; padding: 16px 0; border-top: 1px solid #ddd;
+    color: #666;", "Built by Joshua Corsover | ", tags$a("LinkedIn", target = 
+                                                           "_blank",
+                         href = "https://www.linkedin.com/in/joshua-corsover/"),
+    " | ", tags$a("GitHub", target = "_blank", href = 
+                    "https://github.com/corsoverjoshua/nfl-contract-value")
   )
+  
 )
 
 server <- function(input, output, session) {
