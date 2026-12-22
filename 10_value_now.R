@@ -42,3 +42,17 @@ te_value_now <- te_now |>
 
 saveRDS(te_value_now, "app/data/te_value_now.rds")
 nrow(te_value_now)
+
+# ----- RB -----
+rb_rf_final <- readRDS("models/rb_rf_final.rds")
+
+# RB: plain forest, needs rushing stats
+rb_now <- value_now("RB", "app/data/rb_value.rds", raw, receiving_stats, players,
+                    current_season, rb_rf_final, rushing = rushing_stats)
+
+rb_value_now <- rb_now |>
+  mutate(value_now_m = value_blend_pct * cap_now) |>
+  select(gsis_id, value_now_m, gap_now_m)
+
+saveRDS(rb_value_now, "app/data/rb_value_now.rds")
+nrow(rb_value_now)
