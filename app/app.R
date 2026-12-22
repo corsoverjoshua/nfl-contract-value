@@ -120,6 +120,9 @@ ui <- fluidPage(
   ),
   titlePanel("Fair Market: NFL Contract Value Model", 
              windowTitle = "Fair Market"),
+  p(class = "text-muted", "Grades every current WR, TE and RB contract against
+    what the player's production was worth, at signing and now. QB coming next.
+    Data as of December 22, 2026."),
   tabsetPanel(
     tabPanel(
       "Team view",
