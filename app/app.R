@@ -54,8 +54,8 @@ contracts <- contracts |>
                                value_now_m, NA),
          verdict_now = case_when(
            top_market & gap_now_m - value_gap_m >= 3 ~ "Big overpay",
-             gap_now_m - value_gap_m >= 1.4 ~ "Top of market, slipping", TRUE ~
-             verdict_from_gap(gap_now_m, top_market)))
+             top_market & gap_now_m - value_gap_m >= 1.4 ~ "Top of market, 
+           slipping", TRUE ~ verdict_from_gap(gap_now_m, top_market)))
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
