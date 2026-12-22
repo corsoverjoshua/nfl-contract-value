@@ -3,7 +3,8 @@
 # snap_stats to add snap features
 
 build_features <- function(deals, receiving_stats, players, market,
-                              k = 4, snaps = NULL, rushing = NULL) {
+                              k = 4, snaps = NULL, rushing = NULL,
+                           passing = NULL) {
   two_season_stats <- deals |>
     select(gsis_id, year_signed) |>
     inner_join(receiving_stats, by = c("gsis_id" = "player_id"),
@@ -98,6 +99,43 @@ features <- features |>
         touches_per_game = (carries + receptions) / (games + k),
         last_rush_ypg = last_rush_yards / (last_games + k),
         explosive_rate = rush_12 / (carries + 20)
+      )
+  }
+  
+  # Passing features (QB): only when passing data is passed in
+  if (!is.null(passing)) {
+    pass_window <- deals |>
+      select(gsis_id, year_signed) |>
+      inner_join(passing, by =c("gsis_id" = "player_id"),
+                 relationship = "many-to-many") |>
+      filter(season >= year_signed - 2,
+             season <= year_signed -1) |>
+      group_by(gsis_id, year_signed) |>
+      summarise(
+        last_pass_yards = sum(passing_yards[season == year_signed - 1]),
+        cpoe_x_att = sum(passing_cpoe * attempts, na.rm = TRUE),
+        attempts = sum(attempts),
+        pass_yards = sum(passing_yards),
+        pass_tds = sum(passing_tds),
+        ints = sum(passing_interceptions),
+        sacks = sum(sacks_suffered),
+        pass_epa = sum(passing_epa, na.rm = TRUE),
+        pass_16 = sum(passing_16),
+        .groups = "drop"
+      )
+    
+    features <- features |>
+      inner_join(pass_window, by = c("gsis_id", "year_signed")) |>
+      mutate(
+        attempts_per_game = attempts / (games + k),
+        pass_ypg = pass_yards / (games + k),
+        pass_tds_per_game = pass_tds / (games + k),
+        last_pass_yards / (last_games + k),
+        epa_per_play = pass_epa / (attempts + sacks + 100),
+        cpoe = cpoe_x_att / (attempts + 100),
+        int_rate = (ints + 100 * 0.025) / (attempts + 100),
+        sack_rate = (sacks + 100 * 0.07) / (attempts + sacks + 100),
+        explosive_pass_rate = (pass_16 + 100 * 0.11) / (attempts + 100)
       )
   }
   
