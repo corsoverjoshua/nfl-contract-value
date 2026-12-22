@@ -21,16 +21,16 @@ contracts from different years are comparable as the salary cap grows
 leakage
 - Stats are not filtered by position because the stats data gives a player one
 position label for his whole career (dropped players like Cordarrelle Patterson)
-- Version 1 is limited to WR, and drops contracts with no stats in past 2 seasons
-they are mostly minimum salary anyway
+- Version 1 is limited to WR (TE and RB added later), and drops contracts with 
+no stats in past 2 season they are mostly minimum salary anyway.
 - One contract per player per year (Largest), since a lot of depth guys are
 signed and cut a lot. this cut the contract count in half.
 - Features use the two seasons before signing, as per-game rates, so missed
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
 - Traded and waiver players are listed by OTC under every team ("NYG/CLE").
-The app uses the signing team and 10 waiver-claim contracts done by hand on
-Over the Cap.
+The app uses the signing team and 21 waiver-claim contracts done by hand on
+Over the Cap across 3 positions.
 - OTC years counts only new years on extensions, so the end is the last real
 season in the cap history, void years are excluded. Used Davante Adams to spot
 check this. 
@@ -43,7 +43,7 @@ OTC can edit old records when it refreshes.
 and added FB to RB. I did this to limit the amount of bars on the chart to make
 it cleaner. The cap is $301.2M for 2026.
 - Rookie deals are shown but not judged: Rookie pay is set by the wage scale
-and draft slit, not the market. Kept out of training and verdicts but labeled.
+and draft slot, not the market. Kept out of training and verdicts but labeled.
 - Undrafted players: OTC fills in `draft_year` for undrafted players so rookie
 deals are split by `draft_round`. A missing round means "Undrafted rookie".
 - Team cap drill-down data: `08_team_cap.R` also saves one row per player and
@@ -64,7 +64,7 @@ worth about 0.15% of the cap space less per year
 the cap space. Modeling pay relative to the prior market took out the under
 prediction of stars. Bias went from -2.1% to around 0%
 - The WR market is a barbell: the median vet deal is $0.84M, the 75th percentile
-$1.40M, the 90th $3.6M and 97$ 13.4M based on 2025 cap dollars. Most are near
+$1.40M, the 90th $3.6M and 97th $13.4M based on 2025 cap dollars. Most are near
 the minimum
 - Most WR contracts are fairly priced at 72% with 1,679 contracts. Overpays
 skew big (131 big vs 82 regular) because pay has no limit, while underpays can
@@ -110,16 +110,19 @@ upside or decline
 - Errors are bigger on expensive contracts, so gaps on stars are less certain
 - Projections for players coming off rookie deals extrapolate from a model
 trained on veteran contracts, so they are less certain.
+- No team/offense context: a good bakc on a bad offense looks worse 
+(Jonathan Taylor).
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
 rates.
-- Expand beyond WR to other positions (app is built to accept new positions)
+- QB and defense next
 - Define WR1/WR2/WR3 roles by player share of team targets. Can say "paid like a
 WR1, produced like WR3"
 - Tier contracts by percent gap as well as dollars.
 - Show uncertainty
 - Move market formula and 0.03 hybrid rule into shared functions
+- Load 2013 stats so 2015 contracts get two seasons of history.
 
 ## App (in progress)
 `app/app.R` is a Shiny app with three views:
@@ -147,7 +150,7 @@ the team color, and the rest stay gray.
 current deal and season by season stats. Built once as a Shiny module
 (`app/R/profile_module.R`) and reused on every tab. The module get the data
 as arguments so it had no hidden dependencies.
-- Profiles alwyas show the current deal
+- Profiles always show the current deal
 - In the cap drill-down, only positions with a model are clickable so none are 
 empty when you click on a different position
 - All tables share (`clean_table()`) which makes it sortable, searchable, 25
@@ -157,15 +160,15 @@ projected next contract at the 2026 cap. TE uses its own model (receiving +
 snap share, plain random forest); WR still uses hybrid. 89 TEs, 67 with enough
 games to project.
 - Older TEs likely to project too high because model can't see age driven 
-delcine that the market may price in.
+decline that the market may price in.
 - `07_projections.R` now has `upcoming_deals(raw, pos)` function, checked it to
-see if it preproduces the WR list exactly
+see if it reproduces the WR list exactly
 - Verdict now: for running contracts, "Verdict now" and "Gap now" re-judge the
 deal with the player's last two seasons, blended with the at signing value by
 games played (games / (games + 17)), so one injured or bad year doesn't swing
 it too far. The profile card shows "At signing" vs "now". `10_value_now.R` does
 this for every position with one `value_now()` call (`R/value_now_helpers.R`).
-- Team cap showss 2026 or 2027. Bars come from each player's cap hit that season.
+- Team cap shows 2026 or 2027. Bars come from each player's cap hit that season.
 The summary (active, dead money, cap space) is hand copied from Over the Cap team
 table. 2027 uses OTC projected $327M cap.
 
@@ -179,5 +182,22 @@ rather than not showing up.
 Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, 
 `09_player_profiles.R`, `10_value_now.R` then open app/app.R` and click Run App.
 
-## Positions: WR and TE
-- TE adds snap share features
+## Positions
+Each position has its own model, trained the same way with features chosen by
+testing (a feature stays if it improves the test score).
+| Position | Contracts | Model | Test MAE | vs. baseline |
+|---|---|---|---|---|
+| WR | 1,679 | Hybrid: regular + market-relative forest | 0.0046 (~$1.4M) | 71% better |
+| TE | 843 | Forest, receiving + snap share | 0.0042 (~$1.3M) | 60% better |
+| RB | 967 | Forest, receiving + rushing | 0.0031 (~$0.9M) | 64% better |
+
+- TE: snap share stands in for blocking (no free blocking stats) and improved
+the model by around 6%.
+- RB: rushing features improved it 35%. Snap shared added nothing because
+touches per game already show workhorse or a committee back. Explosive run rate
+= runs of 12+ yards per carry.
+- The market adjustment only helps WRs. The WR market jumped and stayed up.
+The RB market fell in 2023 and the TE market stayed the same.
+- Top of market: a deal paying at or above the prior top-5 average for the 
+position is labeled "Top of market" instead of overpaid. A random forest can't 
+predict above the biggest deals it has seen, so stars would always look overpaid.
