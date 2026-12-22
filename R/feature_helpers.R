@@ -43,8 +43,8 @@ build_features <- function(deals, receiving_stats, players, market,
     filter(!is.na(years_exp), !is.na(age))
 
 
-# No snap data passed in: stop here (WR)
-if (is.null(snaps)) return(features)
+# Snap features (TE): only when snap data is passed in
+if (!is.null(snaps)) {
 
 # Snap share over the same two seasons before signing
 snap_window <- deals |>
@@ -62,10 +62,12 @@ snap_window <- deals |>
     .groups = "drop"
   )
 
-features |>
+features <- features |>
   inner_join(snap_window, by = c("gsis_id", "year_signed")) |>
   mutate(targets_per_snap = if_else(offense_snaps > 0, targets / 
                                       offense_snaps, 0))
+}
+  features
 }
 
 # Old WR name kept so 04, 06 and 07 still run unchanged
