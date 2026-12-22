@@ -171,6 +171,11 @@ this for every position with one `value_now()` call (`R/value_now_helpers.R`).
 - Team cap shows 2026 or 2027. Bars come from each player's cap hit that season.
 The summary (active, dead money, cap space) is hand copied from Over the Cap team
 table. 2027 uses OTC projected $327M cap.
+- RB model in the app (receiving + rushing features). Deals paid like a top-5 
+player at signing show "Top of market" instead of overpaid, since the model
+can't predict above its highest training deals. "Verdict now" for those deals
+is judged on how much the gap grew since signing ("Top of market, slipping"
+for $1.4M-$3M, "Big overpay" beyond $3M). RB profiles also show rushing stats.
 
 Team and Position view have a "Show only current contracts" box. With it on,
 deals are listed under the player's current team; with it off, under the team
