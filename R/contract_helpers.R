@@ -6,7 +6,8 @@ cap_now <- 301.2 # 2026 salary cap in $M, every dollar figure uses this
 pos_settings <- tibble::tribble(
   ~position, ~star_cutoff,
   "WR", 0.03,
-  "TE", Inf # plain forest only
+  "TE", Inf, # plain forest only, snaps model won, hybrid added nothing
+  "RB", Inf # plain forest only, rushing model won, market added nothing
 )
 
 # Look up hybrid cutoff for one position
