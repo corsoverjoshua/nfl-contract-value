@@ -37,7 +37,9 @@ contracts <- bind_rows(readRDS("data/wr_value.rds"),
   bind_rows(rookie_deals)
 
 upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
-                      readRDS("data/te_upcoming.rds"))
+                      readRDS("data/te_upcoming.rds"),
+                      readRDS("data/rb_upcoming.rds"))
+
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
 value_now <- bind_rows(readRDS("data/wr_value_now.rds"),

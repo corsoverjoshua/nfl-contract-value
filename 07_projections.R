@@ -133,3 +133,35 @@ te_upcoming <- te_upcoming_deals |>
 
 stopifnot(nrow(te_upcoming) == nrow(te_upcoming_deals))
 saveRDS(te_upcoming, "app/data/te_upcoming.rds")
+
+# ----- RB -----
+source("R/value_now_helpers.R") # for market_next()
+
+rb_upcoming_deals <- upcoming_deals(raw, "RB")
+
+rb_upcoming_features <- rb_upcoming_deals |>
+  mutate(year_signed = current_season + 1) |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         rookie_deal) |>
+  
+  build_features(receiving_stats, players, market_next(raw, "RB", 
+                                                       current_season), 
+                 k = 4, rushing = rushing_stats)
+
+rb_rf_final <- readRDS("models/rb_rf_final.rds")
+
+rb_projections <- rb_upcoming_features |>
+  mutate(projected_cap_pct = predict(rb_rf_final, data = rb_upcoming_features)$
+           predictions, projected_m = projected_cap_pct * cap_now)
+
+rb_upcoming <- rb_upcoming_deals |>
+  select(player, gsis_id, year_signed, apy_cap_pct, rookie_deal) |>
+  
+  left_join(current_teams(raw, "RB"), by = "gsis_id") |>
+  left_join(rb_projections |> select(gsis_id, yards_per_game, games,
+                                     projected_cap_pct, projected_m), by = 
+              "gsis_id") |>
+  mutate(position = "RB")
+
+stopifnot(nrow(rb_upcoming) == nrow(rb_upcoming_deals))
+saveRDS(rb_upcoming, "app/data/rb_upcoming.rds")
