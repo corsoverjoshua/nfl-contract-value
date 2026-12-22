@@ -23,6 +23,12 @@ rushing_stats <- stats |>
   select(player_id, season, carries, rushing_yards, rushing_tds, rushing_epa, 
          rushing_fumbles_lost, rushing_first_downs, rushing_12)
 
+# Passing stats for all players (QBs). Kept separate so others don't change
+passing_stats <- stats |>
+  select(player_id, season, attempts, completions, passing_yards, passing_tds,
+         passing_interceptions, sacks_suffered, passing_epa, passing_cpoe,
+         passing_16)
+
 # Top 10 receivers of 2024
 stats |>
   filter(season == 2024, position == "WR") |>
@@ -35,6 +41,7 @@ contracts <- load_contracts()
 wr_contracts <- pos_contracts(contracts, "WR")
 te_contracts <- pos_contracts(contracts, "TE")
 rb_contracts <- pos_contracts(contracts, "RB")
+qb_contracts <- pos_contracts(contracts, "QB")
 
 # Label each stat season with contract year it can inform
 receiving_stats_prev <- receiving_stats |>
