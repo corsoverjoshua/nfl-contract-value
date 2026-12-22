@@ -14,8 +14,9 @@ player_seasons <- readRDS("data/player_seasons.rds")
 teams <- readRDS("data/teams.rds")
 team_cap_otc <- readRDS("data/team_cap_otc.rds")
 
-verdict_from_gap <- function(gap) {
-  case_when(gap >= 3 ~ "Big overpay",
+verdict_from_gap <- function(gap, top = FALSE) {
+  case_when(top & gap >= 1.4 ~ "Top of market",
+            gap >= 3 ~ "Big overpay",
             gap >= 1.4 ~ "Overpaid",
             gap > -1.4 ~ "Fair deal",
             gap > -3 ~ "Underpaid",
@@ -24,12 +25,14 @@ verdict_from_gap <- function(gap) {
 
 # Load data once, when app starts
 rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
-                          readRDS("data/te_rookie_deals.rds"))
+                          readRDS("data/te_rookie_deals.rds"),
+                          readRDS("data/rb_rookie_deals.rds"))
 
 contracts <- bind_rows(readRDS("data/wr_value.rds"),
-readRDS("data/te_value.rds")) |>
+                       readRDS("data/te_value.rds"),
+                       readRDS("data/rb_value.rds")) |>
   mutate(
-    verdict = verdict_from_gap(value_gap_m)
+    verdict = verdict_from_gap(value_gap_m, top_market)
     ) |>
   bind_rows(rookie_deals)
 
@@ -38,7 +41,8 @@ upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
 value_now <- bind_rows(readRDS("data/wr_value_now.rds"),
-                       readRDS("data/te_value_now.rds"))
+                       readRDS("data/te_value_now.rds"),
+                       readRDS("data/rb_value_now.rds"))
 
 contracts <- contracts |>
   left_join(value_now, by = "gsis_id") |>
@@ -46,7 +50,10 @@ contracts <- contracts |>
                              NA),
          value_now_m = if_else(is_active & through >= current_season, 
                                value_now_m, NA),
-         verdict_now = verdict_from_gap(gap_now_m))
+         verdict_now = case_when(
+           top_market & gap_now_m - value_gap_m >= 1.4 ~
+             verdict_from_gap(gap_now_m - value_gap_m), TRUE ~
+             verdict_from_gap(gap_now_m, top_market)))
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
