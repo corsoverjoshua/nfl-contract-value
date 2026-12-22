@@ -14,11 +14,14 @@ dim(stats)
 # Dont filter by position because the stats data uses one label for the whole
 # career, which drops players who switched like Cordarrelle Patterson
 receiving_stats <- stats |>
-  select(player_id, player_display_name, season,
-recent_team, games,
-        targets, receptions, receiving_yards,
-receiving_tds,
-        target_share, receiving_epa)
+  select(player_id, player_display_name, season, recent_team, games, targets, 
+         receptions, receiving_yards, receiving_tds, target_share, 
+         receiving_epa)
+
+# Rushing stats for all players (RBs). Kept separate so WR and TE doesnt change
+rushing_stats <- stats |>
+  select(player_id, season, carries, rushing_yards, rushing_tds, rushing_epa, 
+         rushing_fumbles_lost, rushing_first_downs, rushing_12)
 
 # Top 10 receivers of 2024
 stats |>
@@ -31,6 +34,7 @@ contracts <- load_contracts()
 # Vet WR contracts from the modern era
 wr_contracts <- pos_contracts(contracts, "WR")
 te_contracts <- pos_contracts(contracts, "TE")
+rb_contracts <- pos_contracts(contracts, "RB")
 
 # Label each stat season with contract year it can inform
 receiving_stats_prev <- receiving_stats |>
