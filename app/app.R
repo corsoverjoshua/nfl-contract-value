@@ -316,8 +316,8 @@ server <- function(input, output, session) {
        hoverinfo = "text"
      ) |>
        layout(
-         xaxis = list(title = paste(input$cap_season, "cap dollars on active 
-                                    contracts ($M)")),
+         xaxis = list(title = paste(input$cap_season, 
+         "cap dollars on active contracts ($M)")),
          yaxis = list(title = "") 
          ) |>
            event_register("plotly_click")

@@ -2,11 +2,11 @@
 Predicts what an NFL player "should" be paid as a percentage of the salary cap
 from his on-field stats, and flags those who are overpaid and underpaid.
 
-Built by Joshua Corsover | [LinkedIn] 
-(https://www.linkedin.com/in/joshua-corsover/)
+Built by Joshua Corsover | [LinkedIn](https://www.linkedin.com/in/joshua-corsover/)
 
-**Live app:** 
-https://01a28818-6e2a-d205-b2f7-b526f8f720a0.share.connect.posit.cloud/
+**Live app:**https://01a28818-6e2a-d205-b2f7-b526f8f720a0.share.connect.posit.cloud/
+
+![Team cap view](images/team-cap.png)
 
 ## User stories
 - As a GM, I pick my team and see each player's actual pay next to his predicted
