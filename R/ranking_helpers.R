@@ -19,7 +19,8 @@ rank_position <- function(pos, features_df, features, raw, manual_teams) {
       pred_rf_market = rf_final_market$predictions * market_prev,
       predicted_cap_pct = if_else(pred_rf >= cutoff, pred_rf_market, pred_rf),
       value_gap = apy_cap_pct - predicted_cap_pct, # + over, - under
-      value_gap_m = value_gap * cap_now # $M at 2026 cap
+      value_gap_m = value_gap * cap_now, # $M at 2026 cap
+      top_market = apy_cap_pct >= market_prev # paid like a top 5 player
     )
   
   # Signing team for traded players 

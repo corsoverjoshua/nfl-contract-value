@@ -19,6 +19,16 @@ te_feature_names <- c("yards_per_game", "targets_per_game", "tds_per_game",
                   "seasons_played", "last_season_ypg", "last_games", "age",
                   "snap_pct", "last_snap_pct", "targets_per_snap")
 
+# RB = rushing model from 05_rb_model.R: receiving + rushing, no snaps
+
+rb_feature_names <- c("yards_per_game", "targets_per_game", "tds_per_game",
+                      "epa_per_game","last_season_ypg", "last_games", 
+                      "draft_round", "undrafted", "years_exp", "age",
+                      "seasons_played", "carries_per_game", "rush_ypg",
+                      "rush_tds_per_game", "rush_epa_per_game", 
+                      "fumbles_per_game", "touches_per_game", "last_rush_ypg",
+                      "explosive_rate")
+
 # Hand checked signing teams for waiver claims OTC lists
 manual_teams <- tribble(
   ~gsis_id, ~year_signed, ~manual_team,
@@ -38,7 +48,15 @@ manual_teams <- tribble(
   "00-0031968", 2017, "Commanders", # E.J. Bibbs (TE)
   "00-0034420", 2020, "Cardinals", # Jordan Thomas (TE)
   "00-0034988", 2023, "Colts", # Kaden Smith (TE)
-  "00-0037011", 2025, "Browns" # Tre' McKitty (TE)
+  "00-0037011", 2025, "Browns", # Tre' McKitty (TE)
+  "00-0033604", 2021, "Cardinals", # Krishawn Hogan (WR) 
+  "00-0029414", 2019, "Browns",     # Orson Charles (TE)
+  "00-0037506", 2025, "Broncos",    # Cole Fotheringham (TE)
+  "00-0031897", 2018, "Jets",       # Thomas Rawls (RB)
+  "00-0033049", 2020, "Colts",      # Darius Jackson (RB)
+  "00-0036523", 2022, "Raiders",    # Trey Ragas (RB)
+  "00-0033854", 2026, "Raiders",    # Dare Ogunbowale (RB)
+  "00-0038622", 2026, "Broncos"     # Deuce Vaughn (RB)
   )
 
 raw <- load_contracts()
@@ -47,6 +65,9 @@ wr <- rank_position("WR", readRDS("data/wr_features.rds"),
                     wr_feature_names, raw, manual_teams)
 te <- rank_position("TE", readRDS("data/te_features.rds"),
                     te_feature_names, raw, manual_teams)
+rb <- rank_position("RB", readRDS("data/rb_features.rds"),
+                    rb_feature_names, raw, manual_teams)
+rb_value <- rb$value
 
 wr_value <- wr$value
 te_value <- te$value
@@ -79,3 +100,8 @@ saveRDS(wr$rookie_deals, "app/data/wr_rookie_deals.rds")
 saveRDS(te_value, "app/data/te_value.rds")
 saveRDS(te_value, "data/te_value.rds")
 saveRDS(te$rookie_deals, "app/data/te_rookie_deals.rds")
+
+saveRDS(rb$rf_final, "models/rb_rf_final.rds")
+saveRDS(rb_value, "app/data/rb_value.rds")
+saveRDS(rb_value, "data/rb_value.rds")
+saveRDS(rb$rookie_deals, "app/data/rb_rookie_deals.rds")
