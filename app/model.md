@@ -15,10 +15,12 @@ comparable due to this correction. Dollar figures use the 2026 cap ($301.2M)
 - **Fair deal:** within ±$1.4M, which is inside the model's normal error.
 - **Over/underpaid:** $1.4M to $3M off.
 - **Big overpay/bargain:** more than $3M in either direction.
+- **Top of market:** paid like a top-5 player at signing. The model can't 
+predict above the highest deals it has seen, so these aren't called overpaid.
 
 ## How deals have aged ("Verdict now")
 
-The main verdict judhes a contract on the day it was signed: given what the 
+The main verdict judges a contract on the day it was signed: given what the 
 player had done, was the price fair then? Players change after they sign, so 
 for contracts still running we ask another question, what would he be worth
 if he signed today? (based on the last two seasons).
@@ -26,13 +28,13 @@ if he signed today? (based on the last two seasons).
 One bad or injured year should not erase the original judgement, so the two 
 values are blended together. Recent seasons count in proportion to games
 played: weight = games / (games + 17). A player with 34 games over the two 
-seasons get around two-thirds weight on recent form. A player with 8 games gets
+seasons gets around two-thirds weight on recent form. A player with 8 games gets
 around one-third.
 
 "Verdict now" uses the same tiers as the main verdict. 
 
 **Read with care:** the 2026 season is still in progress. Missed games from
-injury look the same as a decline because the modle has no injury data.
+injury look the same as a decline because the model has no injury data.
 Rookie deals are not judged. 
 
 ## Wide receivers
@@ -63,9 +65,10 @@ The final model's average miss is 71% smaller than that on the baseline.
 for blocking, which the box score stats don't pick up.
 
 **Model:** a plain random forest. A star market adjustment like the WR's was 
-tested, but it did not adjust, so TE doesn't use one.
+tested, but it did not help, so TE doesn't use one.
 
 **Accuracy:** trained on the deals through 2023 and tested on 2024 and on.
+
 | Model | Average miss |
 |---|---|
 | Position average (baseline) | $3.1M |
@@ -81,10 +84,40 @@ improved it by 6%.
 - Record setting deals (McBride) look overpaid because a forest cannot predict
 above the highest pay it was trained on. 
 
+## Running backs
+**Inputs**: the receiving stats plus rushing: carries, rushing yards, and TDs 
+per game, rushing EPA, fumbles, touches per game, last season's rushing yards
+per game, and explosive-run rate (runs of 12+ yards). Plain random forest.
+
+| Model | Typical error (2026 cap) |
+|---|---|
+| Baseline (average deal) | $2.6M |
+| Receiving stats only | $1.4M |
+| + rushing stats (final) | $0.9M |
+
+64% better than the baseline. Rushing stats cut the error by 35%. Snap counts
+added nothing for RBs because touches show the RBs role.
+
+**Top of market:** deals paid like a top-5 player at signing (Barkley, Gibbs, 
+etc) are labeled "Top of market" instead of overpaid, because the model can't
+predict above the highest deals it has seen. This also applies to WR and TE.
+Their "verdict now" is judged on how much the gap grew since signing their 
+respective contracts. "Top of market, slipping" means the gap grew $1.4M-$3M:
+still productive, but a step below the form he was paid for. Growth over $3M
+outputs "Big overpay".
+
+**Read with care:**
+- No injury data: an injured season looks like a decline (Chubb 2024).
+- No offense context: line quality and scheme aren't in the model (Taylor).
+- The market punishes age more than the model does, so older backs can look like
+bargains. 
+- Deals signed in December are prorated and can look cheaper (Mixon 2026).
+
 ## What it can't see
-- Injuries, scheme fit, team leader/culture guy guarantees and contract 
+- Injuries, scheme fit, leadership and locker-room value, guarantees and contract 
 structure. 
-- Dead money so the team cap totals cover active contracts only.
+- Dead money and cap space come from a hand-copied Over the Cap from (Dec 21 26),
+it does not update on its own.
 - The WR star cutoff (3% of the cap) was chosen by reasoning and not separate
 data.
 - Positions without a model yet show the cap hits but not verdicts.
