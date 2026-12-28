@@ -2,12 +2,6 @@
 Predicts what an NFL player "should" be paid as a percentage of the salary cap
 from his on-field stats, and flags those who are overpaid and underpaid.
 
-Built by Joshua Corsover | [LinkedIn](https://www.linkedin.com/in/joshua-corsover/)
-
-**Live app:** https://01a28818-6e2a-d205-b2f7-b526f8f720a0.share.connect.posit.cloud/
-
-![Team cap view](images/team-cap.png)
-
 ## User stories
 - As a GM, I pick my team and see each player's actual pay next to his predicted
 fair pay, so I know who to re-sign and who to let walk.
@@ -27,7 +21,7 @@ contracts from different years are comparable as the salary cap grows
 leakage
 - Stats are not filtered by position because the stats data gives a player one
 position label for his whole career (dropped players like Cordarrelle Patterson)
-- Version 1 is limited to WR (TE and RB added later), and drops contracts with 
+- Version 1 is limited to WR (TE, RB and QB added later), and drops contracts with 
 no stats in past 2 season they are mostly minimum salary anyway.
 - One contract per player per year (Largest), since a lot of depth guys are
 signed and cut a lot. this cut the contract count in half.
@@ -35,8 +29,8 @@ signed and cut a lot. this cut the contract count in half.
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
 - Traded and waiver players are listed by OTC under every team ("NYG/CLE").
-The app uses the signing team and 21 waiver-claim contracts done by hand on
-Over the Cap across 3 positions.
+The app uses the signing team and 26 waiver-claim contracts done by hand on
+Over the Cap across 4 positions.
 - OTC years counts only new years on extensions, so the end is the last real
 season in the cap history, void years are excluded. Used Davante Adams to spot
 check this. 
@@ -108,6 +102,8 @@ Big (+-$3M) is around 1% of the cap, and around the price jump from a minimum
 salary depth WR to a top-10% veteran deal. A gap that big means paying a rotation
 player's salary for depth production or vice versa.
 - Big bargain 127, Underpaid 121, Fair 1,220, Overpaid 72, Big overpay 139.
+- QBs use a wider band: fair within $4.4M, big over $9M. The QB model misses
+around $4.4M, so a smaller gap could be a model error.
 
 ## Known limitations
 - The model only sees past production while teams pay for the future, can't price
@@ -116,13 +112,16 @@ upside or decline
 - Errors are bigger on expensive contracts, so gaps on stars are less certain
 - Projections for players coming off rookie deals extrapolate from a model
 trained on veteran contracts, so they are less certain.
-- No team/offense context: a good bakc on a bad offense looks worse 
+- No team/offense context: a good back on a bad offense looks worse 
 (Jonathan Taylor).
+- QBs released while their old team still owes them money can sign for the
+minimum, so they look like huge bargains (Russell Wilson 2024).
+- Running QBs can still be priced too low (Lamar Jackson 2023: $42M over).
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
 rates.
-- QB and defense next
+- Defense next
 - Define WR1/WR2/WR3 roles by player share of team targets. Can say "paid like a
 WR1, produced like WR3"
 - Tier contracts by percent gap as well as dollars.
@@ -193,7 +192,7 @@ Players without enough recent games to project are listed as "No projection"
 rather than not showing up.
 
 Run it: run `06_rankings.R`, `07_projections.R`, `08_team_cap.R`, 
-`09_player_profiles.R`, `10_value_now.R` then open app/app.R` and click Run App.
+`09_player_profiles.R`, `10_value_now.R` then open `app/app.R` and click Run App.
 
 ## Positions
 Each position has its own model, trained the same way with features chosen by
@@ -203,13 +202,17 @@ testing (a feature stays if it improves the test score).
 | WR | 1,679 | Hybrid: regular + market-relative forest | 0.0046 (~$1.4M) | 71% better |
 | TE | 843 | Forest, receiving + snap share | 0.0042 (~$1.3M) | 60% better |
 | RB | 967 | Forest, receiving + rushing | 0.0031 (~$0.9M) | 64% better |
+| QB | 547 | Hybrid: regular + market-relative forest, passing + rushing | 0.0146 (~$4.4M) | 64% better |
 
 - TE: snap share stands in for blocking (no free blocking stats) and improved
 the model by around 6%.
 - RB: rushing features improved it 35%. Snap shared added nothing because
 touches per game already show workhorse or a committee back. Explosive run rate
 = runs of 12+ yards per carry.
-- The market adjustment only helps WRs. The WR market jumped and stayed up.
+- QB: rushing was close to a tie on the 2024+ test (only 16 starter deals), but
+on all 547 deals, using predictions from trees that never saw the deal, it cut 
+the average miss from $4.3M to $4.1M and on starters from $11.7M to $10.8M.
+- The market adjustment only helps WRs and QBs. The markets jumped and stayed up.
 The RB market fell in 2023 and the TE market stayed the same.
 - Top of market: a deal paying at or above the prior top-5 average for the 
 position is labeled "Top of market" instead of overpaid. A random forest can't 
