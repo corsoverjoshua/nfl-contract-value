@@ -3,13 +3,13 @@ Given a player's production before he signed a contract, what would the market
 normally pay him? The gap between the market and his actual deal is the verdict.
 
 ## The data
-- Veteran contracts signed from 2015 and later using OverTheCap with nflverse.
+- Veteran contracts signed from 2015 and later using Over The Cap with nflverse.
 Rookie deals are shown but never judged because the wage scale sets them, not
 the market.
-- Only uses stats from two seasons before the player signed the contract so the
-model never sees anything a GM couldn't have known at the time.
+- Only uses stats from the two seasons before the player signed the contract so 
+the model never sees anything a GM couldn't have known at the time.
 - Pay is measured as a share of the salary cap. A 2016 deal and a 2026 deal are
-comparable due to this correction. Dollar figures use the 2026 cap ($301.2M)
+comparable due to this correction. Dollar figures use the 2026 cap ($301.2M).
 
 ## How to read a verdict
 - **Fair deal:** within ±$1.4M, which is inside the model's normal error.
@@ -34,8 +34,9 @@ around one-third.
 "Verdict now" uses the same tiers as the main verdict. 
 
 **Read with care:** the 2026 season is still in progress. Missed games from
-injury look the same as a decline because the model has no injury data.
-Rookie deals are not judged. 
+injury look the same as a decline because the model has no injury data. It also
+has no QB context, so a receiver on a weak passing offense can look like he's 
+declining (e.g. Jefferson 2025-2026). Rookie deals are not judged. 
 
 ## Wide receivers
 **Inputs:** production per game (shrunk toward the average for smaller samples),
@@ -58,7 +59,7 @@ deals from 2024 and on, which it had not seen before.
 | Random forest (improved features) | $1.5M |
 | Final model (+ market adjustment for stars) | $1.4M |
 
-The final model's average miss is 71% smaller than that on the baseline.
+The final model's average miss is 71% smaller than the baseline.
 
 ## Tight ends
 **Inputs:** the WR receiving inputs and snap share. The snaps are standing in
@@ -78,9 +79,9 @@ tested, but it did not help, so TE doesn't use one.
 The final model's miss is 60% smaller than the baseline and adding snaps
 improved it by 6%.
 
-**Where to look out:**
-- Old vets on cheap one-year deals (ex. Ertz) look like bargains
-- Young TEs paid for upside (ex. Likely) look overpaid.
+**Watch out for:**
+- Old vets on cheap one-year deals (e.g. Ertz) look like bargains
+- Young TEs paid for upside (e.g. Likely) look overpaid.
 - Record setting deals (McBride) look overpaid because a forest cannot predict
 above the highest pay it was trained on. 
 
@@ -89,6 +90,8 @@ above the highest pay it was trained on.
 per game, rushing EPA, fumbles, touches per game, last season's rushing yards
 per game, and explosive-run rate (runs of 12+ yards). Plain random forest.
 
+**Accuracy:** trained on deals through 2023, tested on 2024 and on.
+
 | Model | Typical error (2026 cap) |
 |---|---|
 | Baseline (average deal) | $2.6M |
@@ -96,7 +99,7 @@ per game, and explosive-run rate (runs of 12+ yards). Plain random forest.
 | + rushing stats (final) | $0.9M |
 
 64% better than the baseline. Rushing stats cut the error by 35%. Snap counts
-added nothing for RBs because touches show the RBs role.
+added nothing for RBs because touches already show a back's role.
 
 **Top of market:** deals paid like a top-5 player at signing (Barkley, Gibbs, 
 etc) are labeled "Top of market" instead of overpaid, because the model can't
@@ -116,8 +119,8 @@ bargains.
 ## What it can't see
 - Injuries, scheme fit, leadership and locker-room value, guarantees and contract 
 structure. 
-- Dead money and cap space come from a hand-copied Over the Cap from (Dec 21 26),
-it does not update on its own.
+- Dead money and cap space come from a hand-copied Over the Cap snapshot from 
+(Dec 21 26), does not update on its own.
 - The WR star cutoff (3% of the cap) was chosen by reasoning and not separate
 data.
 - Positions without a model yet show the cap hits but not verdicts.

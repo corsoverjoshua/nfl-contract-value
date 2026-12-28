@@ -54,8 +54,8 @@ contracts <- contracts |>
                                value_now_m, NA),
          verdict_now = case_when(
            top_market & gap_now_m - value_gap_m >= 3 ~ "Big overpay",
-             gap_now_m - value_gap_m >= 1.4 ~ "Top of market, slipping", TRUE ~
-             verdict_from_gap(gap_now_m, top_market)))
+             top_market & gap_now_m - value_gap_m >= 1.4 ~ "Top of market, 
+           slipping", TRUE ~ verdict_from_gap(gap_now_m, top_market)))
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))
@@ -120,6 +120,9 @@ ui <- fluidPage(
   ),
   titlePanel("Fair Market: NFL Contract Value Model", 
              windowTitle = "Fair Market"),
+  p(class = "text-muted", "Grades every current WR, TE and RB contract against
+    what the player's production was worth, at signing and now. QB coming next.
+    Data as of December 22, 2026."),
   tabsetPanel(
     tabPanel(
       "Team view",
@@ -167,7 +170,16 @@ ui <- fluidPage(
     ),
     tabPanel("How the model works",
              includeMarkdown("model.md"))
+  ),
+  tags$footer(
+    style = "margin-top : 40px; padding: 16px 0; border-top: 1px solid #ddd;
+    color: #666;", "Built by Joshua Corsover | ", tags$a("LinkedIn", target = 
+                                                           "_blank",
+                         href = "https://www.linkedin.com/in/joshua-corsover/"),
+    " | ", tags$a("GitHub", target = "_blank", href = 
+                    "https://github.com/corsoverjoshua/nfl-contract-value")
   )
+  
 )
 
 server <- function(input, output, session) {
@@ -304,8 +316,8 @@ server <- function(input, output, session) {
        hoverinfo = "text"
      ) |>
        layout(
-         xaxis = list(title = paste(input$cap_season, "cap dollars on active 
-                                    contracts ($M)")),
+         xaxis = list(title = paste(input$cap_season, 
+         "cap dollars on active contracts ($M)")),
          yaxis = list(title = "") 
          ) |>
            event_register("plotly_click")
