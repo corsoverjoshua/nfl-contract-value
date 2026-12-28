@@ -44,6 +44,13 @@ profileServer <- function(id, selected, player_seasons, current_deals) {
           select(Season = season, Team = team, Games = games, Carries = carries,
                  `Rush yds` = rush_yards, `Rush TD` = rush_tds, 
                  Rec = receptions, `Rec yds` = yards, `Rec TD` = tds) 
+      } else if (identical(selected()$position, "QB")) {
+        seasons() |>
+          transmute(Season = season, Team = team, Games = games, `Cmp/Att` = 
+                      paste0(completions, "/", attempts), 
+                    `Pass yds` = pass_yards, `Pass TD` = pass_tds, INT = ints,
+                    `Fum lost` = fumbles_lost, `Rush yds` = rush_yards, 
+                    `Rush TD` = rush_tds)
       } else {
         seasons() |>
           select(Season = season, Team = team, Games = games, Targets = targets,
