@@ -88,3 +88,17 @@ rank_position <- function(pos, features_df, features, raw, manual_teams) {
   list(value = value, rookie_deals = rookie_deals, rf_final = rf_final,
        rf_final_market = rf_final_market)
 }
+
+slash_check <- function(pos, features_df, raw, manual_teams) {
+  sign <- raw |>
+    filter(position == pos, grepl("/", team)) |>
+    select(gsis_id, year_signed, season_history) |>
+    tidyr::unnest(season_history, names_sep = "_") |>
+    filter(season_history_year == as.character(year_signed)) |>
+    distinct(gsis_id, year_signed)
+  features_df |>
+    filter(grepl("/", team)) |>
+    anti_join(sign, by = c("gsis_id", "year_signed")) |>
+    anti_join(manual_teams, by = c("gsis_id", "year_signed")) |>
+    select(player, gsis_id, year_signed, team)
+}
