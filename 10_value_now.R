@@ -56,3 +56,21 @@ rb_value_now <- rb_now |>
 
 saveRDS(rb_value_now, "app/data/rb_value_now.rds")
 nrow(rb_value_now)
+
+# ----- QB ------
+qb_rf_final <- readRDS("models/qb_rf_final.rds")
+qb_rf_final_market <- readRDS("models/qb_rf_final_market.rds")
+
+# QB: hybrid (market forest at 5% of the cap and up)
+qb_now <- value_now("QB", "app/data/qb_value.rds", raw, receiving_stats, players,
+                    current_season, qb_rf_final, 
+                    model_market = qb_rf_final_market,
+                    star_cutoff = star_cutoff_for("QB"), rushing = rushing_stats,
+                    passing = passing_stats) 
+
+qb_value_now <- qb_now |>
+  mutate(value_now_m = value_blend_pct * cap_now) |>
+  select(gsis_id, value_now_m, gap_now_m)
+
+saveRDS(qb_value_now, "app/data/qb_value_now.rds")
+nrow(qb_value_now)

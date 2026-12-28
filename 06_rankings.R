@@ -119,7 +119,7 @@ saveRDS(rb_value, "app/data/rb_value.rds")
 saveRDS(rb_value, "data/rb_value.rds")
 saveRDS(rb$rookie_deals, "app/data/rb_rookie_deals.rds")
 
-saveRDS(qb$final, "models/qb_rf_final.rds")
+saveRDS(qb$rf_final, "models/qb_rf_final.rds")
 saveRDS(qb$rf_final_market, "models/qb_rf_final_market.rds")
 saveRDS(qb$value, "app/data/qb_value.rds")
 saveRDS(qb$rookie_deals, "app/data/qb_rookie_deals.rds")
