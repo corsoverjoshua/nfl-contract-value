@@ -68,7 +68,7 @@ qb_now <- value_now("QB", "app/data/qb_value.rds", raw, receiving_stats, players
                     star_cutoff = star_cutoff_for("QB"), rushing = rushing_stats,
                     passing = passing_stats) 
 
-qb_value_row <- qb_now |>
+qb_value_now <- qb_now |>
   mutate(value_now_m = value_blend_pct * cap_now) |>
   select(gsis_id, value_now_m, gap_now_m)
 

@@ -14,26 +14,28 @@ player_seasons <- readRDS("data/player_seasons.rds")
 teams <- readRDS("data/teams.rds")
 team_cap_otc <- readRDS("data/team_cap_otc.rds")
 
-verdict_from_gap <- function(gap, top = FALSE) {
-  case_when(top & gap >= 1.4 ~ "Top of market",
-            gap >= 3 ~ "Big overpay",
-            gap >= 1.4 ~ "Overpaid",
-            gap > -1.4 ~ "Fair deal",
-            gap > -3 ~ "Underpaid",
-            gap <= -3 ~ "Big bargain")
+verdict_from_gap <- function(gap, top = FALSE, fair = 1.4, big = 3) {
+  case_when(top & gap >= fair ~ "Top of market",
+            gap >= big ~ "Big overpay",
+            gap >= fair ~ "Overpaid",
+            gap > -fair ~ "Fair deal",
+            gap > -big ~ "Underpaid",
+            gap <= -big ~ "Big bargain")
 }
 
 # Load data once, when app starts
 rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
                           readRDS("data/te_rookie_deals.rds"),
-                          readRDS("data/rb_rookie_deals.rds"))
+                          readRDS("data/rb_rookie_deals.rds"),
+                          readRDS("data/qb_rookie_deals.rds"))
 
 contracts <- bind_rows(readRDS("data/wr_value.rds"),
                        readRDS("data/te_value.rds"),
-                       readRDS("data/rb_value.rds")) |>
-  mutate(
-    verdict = verdict_from_gap(value_gap_m, top_market)
-    ) |>
+                       readRDS("data/rb_value.rds"),
+                       readRDS("data/qb_value.rds")) |>
+  mutate(fair = if_else(position == "QB", 4.4, 1.4),
+         big = if_else(position == "QB", 9, 3),
+         verdict = verdict_from_gap(value_gap_m, top_market, fair, big)) |>
   bind_rows(rookie_deals)
 
 upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
@@ -44,7 +46,8 @@ cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
 value_now <- bind_rows(readRDS("data/wr_value_now.rds"),
                        readRDS("data/te_value_now.rds"),
-                       readRDS("data/rb_value_now.rds"))
+                       readRDS("data/rb_value_now.rds"),
+                       readRDS("data/qb_value_now.rds"))
 
 contracts <- contracts |>
   left_join(value_now, by = "gsis_id") |>
@@ -53,9 +56,9 @@ contracts <- contracts |>
          value_now_m = if_else(is_active & through >= current_season, 
                                value_now_m, NA),
          verdict_now = case_when(
-           top_market & gap_now_m - value_gap_m >= 3 ~ "Big overpay",
-             top_market & gap_now_m - value_gap_m >= 1.4 ~ "Top of market, 
-           slipping", TRUE ~ verdict_from_gap(gap_now_m, top_market)))
+           top_market & gap_now_m - value_gap_m >= big ~ "Big overpay",
+             top_market & gap_now_m - value_gap_m >= fair ~ "Top of market, 
+           slipping", TRUE ~ verdict_from_gap(gap_now_m, top_market, fair, big)))
 
 # Drop down choices come from the data, new teams or positions automatic
 team_choices <- sort(unique(contracts$team))

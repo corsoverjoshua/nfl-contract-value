@@ -49,6 +49,12 @@ value_now <- function(pos, value_file, raw, receiving_stats, players, season,
   build_features(receiving_stats, players, market_next(raw, pos, season),
                  k = 4, snaps = snaps, rushing = rushing, passing = passing)
   
+  # Judge "now" against the market the deal was signed in
+  features <- features |>
+    select(-market_prev) |>
+    left_join(active |> distinct(gsis_id, .keep_all = TRUE) |>
+                select(gsis_id, market_prev), by = "gsis_id")
+  
   features |>
     predict_value_now(model, model_market, star_cutoff) |>
     select(gsis_id, value_now_pct, games) |>
