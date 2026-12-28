@@ -51,6 +51,7 @@ players <- load_players() |>
 wr_market <- pos_market(contracts, "WR")
 te_market <- pos_market(contracts, "TE")
 rb_market <- pos_market(contracts, "RB")
+qb_market <- pos_market(contracts, "QB")
 
 # Shrinkage: pad each player with k empty games so tiny samples cant look good
 k <- 4
@@ -142,3 +143,31 @@ ggplot(rb_features, aes(x = touches_per_game, y = apy_cap_pct)) +
        y = "Contract APY as % of cap")
 
 saveRDS(rb_features, "data/rb_features.rds")
+
+# ----- Quarterbacks -----
+
+qb_contracts_clean <- qb_contracts |>
+  group_by(gsis_id, year_signed) |>
+  slice_max(apy, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+qb_cols <- qb_contracts_clean |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         apy_cap_pct)
+
+qb_features <- build_features(qb_cols, receiving_stats, players, qb_market,
+                              k = k, passing = passing_stats, 
+                              rushing = rushing_stats) |>
+  mutate(pay_vs_market = apy_cap_pct / market_prev)
+
+nrow(qb_features)
+summary(select(qb_features, apy_cap_pct, attempts_per_game, epa_per_play,
+               cpoe, int_rate, rush_ypg, age))
+
+ggplot(qb_features, aes(x = epa_per_play, y = apy_cap_pct)) +
+  geom_point(alpha = 0.3) + geom_smooth(method = "loess") +
+  labs(title = "Do more efficient get QBs paid more?", 
+       x = "passing EPA per play (prior 2 seasons, shrunk)",
+       y = "Contract APY as % of cap")
+
+saveRDS(qb_features, "data/qb_features.rds")
