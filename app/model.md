@@ -18,6 +18,8 @@ comparable due to this correction. Dollar figures use the 2026 cap ($301.2M).
 - **Top of market:** paid like a top-5 player at signing. The model can't 
 predict above the highest deals it has seen, so these aren't called overpaid.
 
+- QBs use wider bands: fair ±$4.4M, big ±$9M.
+
 ## How deals have aged ("Verdict now")
 
 The main verdict judges a contract on the day it was signed: given what the 
@@ -124,5 +126,27 @@ structure.
 - The WR star cutoff (3% of the cap) was chosen by reasoning and not separate
 data.
 - Positions without a model yet show the cap hits but not verdicts.
+
+## Quarterbacks
+**Inputs:** passing per game (attempts, yards, TDs), last season's passing yards
+per game, EPA per play, CPOE, interception, sack and explosive-pass rates (shrunk
+towards the league average for smaller samples), and 5 rushing features.
+
+**Model:** hybrid like WR. Deals at 5% of the cap and up are prices against the
+top-5 QB deals of the prior two years.
+
+**Accuracy:** trained on deals through 2023, tested on 2024 and on.
+Average miss $4.4M, 64% better than the baseline. QB deals are big so the verdict
+bands are made wider: fair within ±$4.4M, big is over ±$9M.
+
+**Watch out for:** 
+- Rewards passing volume, so high attempt QBs can look better than they are 
+(Herbert rated over Allen at signing).
+- Undervalues rushing QBs (Lamar 2023 shows $42M over).
+- No injury or suspension data: Watson (0 games in 2021, barely has played since)
+and Hurts (hurt most of 2026) are hard to read for the model.
+- Near-minimum deals when an old team still pays (Wilson 2024) look like bargains.
+- "Verdict now" is judged against the market at signing, so it only moves when
+the player's play changes. 
 
 *Data as of December 2026. Contracts and stats refresh from nflverse.*
