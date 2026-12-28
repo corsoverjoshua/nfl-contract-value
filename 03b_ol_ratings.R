@@ -9,9 +9,10 @@ repo <- paste0("https://raw.githubusercontent.com/",
 dir.create("data/madden", showWarnings = FALSE)
 
 for (yr in 2013:2026) {
-  download.file(paste0(repo, yr, ".parquet"),
-                paste0("data/madden/", yr, ".parquet"),
-                mode = "wb")
+  file <- paste0("data/madden/", yr, ".parquet")
+  if (!file.exists(file)) {
+    download.file(paste0(rep, yr, ".parquet"), file, mode = "wb")
+  }
 }
 
 files <- list.files("data/madden", full.names = TRUE)
@@ -33,8 +34,10 @@ av_repo <- paste0("https://raw.githubusercontent.com/theedgepredictor/",
 dir.create("data/av", showWarnings = FALSE)
 
 for (yr in 2013:2025) {
-  download.file(paste0(av_repo, yr, ".csv"),
-                paste0("data/av/", yr, ".csv"))
+  file <- paste0("data/av/", yr, ".csv")
+  if (!file.exists(file)) {
+    download.file(paste0(av_repo, yr, ".csv"), file)
+  }
 }
 
 av_files <- list.files("data/av", full.names = TRUE)

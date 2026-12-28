@@ -171,3 +171,23 @@ ggplot(qb_features, aes(x = epa_per_play, y = apy_cap_pct)) +
        y = "Contract APY as % of cap")
 
 saveRDS(qb_features, "data/qb_features.rds")
+
+# ----- OL -----
+source("R/ol_feature_helpers.R")
+source("03b_ol_ratings.R")
+
+ol_contracts_clean <- ol_contracts |>
+  slice_max(apy, n = 1, by = c(gsis_id, year_signed), with_ties = FALSE)
+
+ol_market <- contracts |>
+  mutate(position = if_else(position %in% c("LG", "C", "RG"), "IOL", position))
+
+ol_market <- lapply(c(LT = "LT", RT = "RT", IOL = "IOL"),
+                    function(p) pos_market(ol_market, p)) |>
+  bind_rows(.id = "spot_group") |>
+  select(spot_group, year_signed, market_prev)
+
+ol_features <- build_ol_features(ol_contracts_clean, snap_stats, av_stats,
+                                 madden_ratings, load_players(), ol_market)
+
+saveRDS(ol_features, "data/ol_features.rds")

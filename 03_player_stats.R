@@ -42,6 +42,7 @@ wr_contracts <- pos_contracts(contracts, "WR")
 te_contracts <- pos_contracts(contracts, "TE")
 rb_contracts <- pos_contracts(contracts, "RB")
 qb_contracts <- pos_contracts(contracts, "QB")
+ol_contracts <- pos_contracts(label_ol(contracts), "OL")
 
 # Label each stat season with contract year it can inform
 receiving_stats_prev <- receiving_stats |>

@@ -77,3 +77,14 @@ current_teams <- function(raw, pos) {
 # Old WR names kept so 06 and 07 still run without change
 wr_contract_ends <- function(raw) contract_ends(raw, "WR")
 wr_current_teams <- function(raw) current_teams(raw, "WR")
+
+# The five line spots share one model. Keep the real spots in its own column
+ol_spots <- c("LT", "LG", "C", "RG", "RT")
+
+label_ol <- function(contracts) {
+  contracts |>
+    mutate(
+      spot = position,
+      position = if_else(position %in% ol_spots, "OL", position)
+    )
+}
