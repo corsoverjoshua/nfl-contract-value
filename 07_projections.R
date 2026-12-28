@@ -165,3 +165,39 @@ rb_upcoming <- rb_upcoming_deals |>
 
 stopifnot(nrow(rb_upcoming) == nrow(rb_upcoming_deals))
 saveRDS(rb_upcoming, "app/data/rb_upcoming.rds")
+
+# ----- QB -----
+qb_upcoming_deals <- upcoming_deals(raw, "QB")
+
+qb_upcoming_features <- qb_upcoming_deals |>
+  mutate(year_signed = current_season + 1) |>
+  select(player, team, year_signed, gsis_id, draft_year, draft_round, 
+         rookie_deal) |>
+  
+  build_features(receiving_stats, players, market_next(raw, "QB", 
+                                                       current_season), 
+                 k = 4, rushing = rushing_stats, passing = passing_stats)
+
+qb_rf_final <- readRDS("models/qb_rf_final.rds")
+qb_rf_final_market <- readRDS("models/qb_rf_final_market.rds")
+
+qb_projections <- qb_upcoming_features |>
+  predict_value_now(qb_rf_final, qb_rf_final_market, star_cutoff_for("QB")) |>
+  mutate(projected_cap_pct = value_now_pct,
+         projected_m = projected_cap_pct * cap_now)
+
+qb_projections |>
+  arrange(desc(projected_m)) |>
+  select(player, team, games, projected_m) |>
+  head(10)
+
+qb_upcoming <- qb_upcoming_deals |>
+  select(player, gsis_id, year_signed, apy_cap_pct, rookie_deal) |>
+  left_join(current_teams(raw, "QB"), by = "gsis_id") |>
+  left_join(qb_projections |> select(gsis_id, games,
+                                     projected_cap_pct, projected_m), by = 
+              "gsis_id") |>
+  mutate(position = "QB")
+
+stopifnot(nrow(qb_upcoming) == nrow(qb_upcoming_deals))
+saveRDS(qb_upcoming, "app/data/qb_upcoming.rds")
