@@ -7,7 +7,8 @@ pos_settings <- tibble::tribble(
   ~position, ~star_cutoff,
   "WR", 0.03,
   "TE", Inf, # plain forest only, snaps model won, hybrid added nothing
-  "RB", Inf # plain forest only, rushing model won, market added nothing
+  "RB", Inf, # plain forest only, rushing model won, market added nothing
+  "QB", 0.05
 )
 
 # Look up hybrid cutoff for one position

@@ -130,7 +130,7 @@ features <- features |>
         attempts_per_game = attempts / (games + k),
         pass_ypg = pass_yards / (games + k),
         pass_tds_per_game = pass_tds / (games + k),
-        last_pass_yards / (last_games + k),
+        last_pass_ypg = last_pass_yards / (last_games + k),
         epa_per_play = pass_epa / (attempts + sacks + 100),
         cpoe = cpoe_x_att / (attempts + 100),
         int_rate = (ints + 100 * 0.025) / (attempts + 100),
