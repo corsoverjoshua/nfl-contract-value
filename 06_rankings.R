@@ -29,6 +29,15 @@ rb_feature_names <- c("yards_per_game", "targets_per_game", "tds_per_game",
                       "fumbles_per_game", "touches_per_game", "last_rush_ypg",
                       "explosive_rate")
 
+# QB = qb model from 05_qb_model
+
+qb_feature_names <- c("attempts_per_game", "pass_ypg", "pass_tds_per_game",
+                      "last_pass_ypg", "epa_per_play", "cpoe", "int_rate",
+                      "sack_rate", "explosive_pass_rate", "last_games", 
+                      "seasons_played", "draft_round", "undrafted", "years_exp",
+                      "age", "carries_per_game", "rush_ypg", "rush_tds_per_game",
+                      "rush_epa_per_game", "last_rush_ypg")
+
 # Hand checked signing teams for waiver claims OTC lists
 manual_teams <- tribble(
   ~gsis_id, ~year_signed, ~manual_team,
@@ -50,13 +59,14 @@ manual_teams <- tribble(
   "00-0034988", 2023, "Colts", # Kaden Smith (TE)
   "00-0037011", 2025, "Browns", # Tre' McKitty (TE)
   "00-0033604", 2021, "Cardinals", # Krishawn Hogan (WR) 
-  "00-0029414", 2019, "Browns",     # Orson Charles (TE)
-  "00-0037506", 2025, "Broncos",    # Cole Fotheringham (TE)
-  "00-0031897", 2018, "Jets",       # Thomas Rawls (RB)
-  "00-0033049", 2020, "Colts",      # Darius Jackson (RB)
-  "00-0036523", 2022, "Raiders",    # Trey Ragas (RB)
-  "00-0033854", 2026, "Raiders",    # Dare Ogunbowale (RB)
-  "00-0038622", 2026, "Broncos"     # Deuce Vaughn (RB)
+  "00-0029414", 2019, "Browns", # Orson Charles (TE)
+  "00-0037506", 2025, "Broncos", # Cole Fotheringham (TE)
+  "00-0031897", 2018, "Jets", # Thomas Rawls (RB)
+  "00-0033049", 2020, "Colts", # Darius Jackson (RB)
+  "00-0036523", 2022, "Raiders", # Trey Ragas (RB)
+  "00-0033854", 2026, "Raiders", # Dare Ogunbowale (RB)
+  "00-0038622", 2026, "Broncos", # Deuce Vaughn (RB)
+  "00-0038891", 2026, "Ravens" # Shedrick Jackson
   )
 
 raw <- load_contracts()
@@ -67,6 +77,9 @@ te <- rank_position("TE", readRDS("data/te_features.rds"),
                     te_feature_names, raw, manual_teams)
 rb <- rank_position("RB", readRDS("data/rb_features.rds"),
                     rb_feature_names, raw, manual_teams)
+qb <- rank_position("QB", readRDS("data/qb_features.rds"),
+                    qb_feature_names, raw, manual_teams)
+
 rb_value <- rb$value
 
 wr_value <- wr$value
@@ -105,3 +118,8 @@ saveRDS(rb$rf_final, "models/rb_rf_final.rds")
 saveRDS(rb_value, "app/data/rb_value.rds")
 saveRDS(rb_value, "data/rb_value.rds")
 saveRDS(rb$rookie_deals, "app/data/rb_rookie_deals.rds")
+
+saveRDS(qb$final, "models/qb_rf_final.rds")
+saveRDS(qb$rf_final_market, "models/qb_rf_final_market.rds")
+saveRDS(qb$value, "app/data/qb_value.rds")
+saveRDS(qb$rookie_deals, "app/data/qb_rookie_deals.rds")
