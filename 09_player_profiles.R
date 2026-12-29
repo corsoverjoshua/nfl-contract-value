@@ -24,6 +24,26 @@ player_seasons <- load_player_stats(2014:2026,
             headshot_url) |>
   arrange(gsis_id, desc(season))
 
+# Lineman have no box score, so their seasons come from snap counts
+ol_ids <- unique(c(readRDS("app/data/ol_value.rds")$gsis_id,
+                   readRDS("app/data/ol_rookie_deals.rds")$gsis_id))
+
+ol_seasons <- load_snap_counts(2014:2026) |>
+  filter(game_type == "REG") |>
+  arrange(week) |>
+  group_by(pfr_id = pfr_player_id, season) |>
+  summarise(team = last(team), games = n(), snaps = sum(offense_snaps),
+            snap_share = mean(offense_pct), .groups = "drop") |>
+  inner_join(load_players() |>
+               filter(!is.na(pfr_id)) |>
+               select(gsis_id, pfr_id, headshot_url = headshot), 
+             by = "pfr_id") |>
+               filter(gsis_id %in% ol_ids, !gsis_id %in% app_players) |>
+               select(-pfr_id)
+             
+             player_seasons <- bind_rows(player_seasons, ol_seasons) |>
+               arrange(gsis_id, desc(season))
+
 # One row per player per season
 stopifnot(!any(duplicated(player_seasons[c("gsis_id", "season")])))
 

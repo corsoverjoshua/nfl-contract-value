@@ -51,7 +51,12 @@ profileServer <- function(id, selected, player_seasons, current_deals) {
                     `Pass yds` = pass_yards, `Pass TD` = pass_tds, INT = ints,
                     `Fum lost` = fumbles_lost, `Rush yds` = rush_yards, 
                     `Rush TD` = rush_tds)
-      } else {
+      } else if (selected()$position %in% c("OL", "LT", "LG", "C", "RG", "RT")) {
+        seasons() |>
+          transmute(Season = season, Team = team, Games = games, 
+                    Snaps = as.integer(snaps), `Snap share` = paste0(round(100 *
+                                            snap_share), "%"))
+        } else {
         seasons() |>
           select(Season = season, Team = team, Games = games, Targets = targets,
                  Rec = receptions, Yards = yards, TD = tds) 
