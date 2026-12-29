@@ -38,6 +38,14 @@ qb_feature_names <- c("attempts_per_game", "pass_ypg", "pass_tds_per_game",
                       "age", "carries_per_game", "rush_ypg", "rush_tds_per_game",
                       "rush_epa_per_game", "last_rush_ypg")
 
+# OL = ol model from 05_ol_model
+
+ol_feature_names <- c("last_games", "last_snaps", "total_snaps", 
+                      "snaps_per_game", "seasons_played", "is_lt", "is_rt", 
+                      "age", "years_exp", "draft_round", "undrafted", "last_av",
+                      "run_block", "pass_block", "madden_overall"
+                      )
+
 # Hand checked signing teams for waiver claims OTC lists
 manual_teams <- tribble(
   ~gsis_id, ~year_signed, ~manual_team,
@@ -66,7 +74,17 @@ manual_teams <- tribble(
   "00-0036523", 2022, "Raiders", # Trey Ragas (RB)
   "00-0033854", 2026, "Raiders", # Dare Ogunbowale (RB)
   "00-0038622", 2026, "Broncos", # Deuce Vaughn (RB)
-  "00-0038891", 2026, "Ravens" # Shedrick Jackson
+  "00-0038891", 2026, "Ravens", # Shedrick Jackson
+  "00-0033011", 2024, "Saints", # Connor McGovern
+  "00-0036513", 2023, "Buccaneers", # Grant Hermanns
+  "00-0032067", 2019, "Panthers", # Ian Silberman
+  "00-0032701", 2019, "Broncos", # Jake Brendel
+  "00-0031621", 2020, "Broncos", # Jake Rodgers
+  "00-0036839", 2026, "Dolphins", # Kion Smith
+  "00-0039042", 2026, "Titans", # Ryan Hayes
+  "00-0036437", 2025, "Texans", # Tremayne Anchrum
+  "00-0036856", 2026, "Titans", # Trey Hill
+  "00-0035468", 2025, "Jets" # Zack Bailey
   )
 
 raw <- load_contracts()
@@ -79,6 +97,8 @@ rb <- rank_position("RB", readRDS("data/rb_features.rds"),
                     rb_feature_names, raw, manual_teams)
 qb <- rank_position("QB", readRDS("data/qb_features.rds"),
                     qb_feature_names, raw, manual_teams)
+ol <- rank_position("OL", readRDS("data/ol_features.rds"),
+                    ol_feature_names, label_ol(raw), manual_teams)
 
 rb_value <- rb$value
 
@@ -123,3 +143,8 @@ saveRDS(qb$rf_final, "models/qb_rf_final.rds")
 saveRDS(qb$rf_final_market, "models/qb_rf_final_market.rds")
 saveRDS(qb$value, "app/data/qb_value.rds")
 saveRDS(qb$rookie_deals, "app/data/qb_rookie_deals.rds")
+
+saveRDS(ol$rf_final, "models/ol_rf_final.rds")
+saveRDS(ol$rf_final_market, "models/ol_rf_final_market.rds")
+saveRDS(ol$value, "app/data/ol_value.rds")
+saveRDS(ol$rookie_deals, "app/data/ol_rookie_deals.rds")
