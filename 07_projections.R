@@ -93,7 +93,7 @@ upcoming_deals <- function(raw, pos) {
     filter(contract_end == current_season) |>
     mutate(rookie_deal = !is.na(draft_year) & year_signed == draft_year) |>
     select(player, gsis_id, team, year_signed, draft_year, draft_round, apy,
-           apy_cap_pct, rookie_deal, contract_end)
+           apy_cap_pct, rookie_deal, contract_end, any_of("spot"))
 }
 
 te_upcoming_deals <- upcoming_deals(raw, "TE")
@@ -201,3 +201,46 @@ qb_upcoming <- qb_upcoming_deals |>
 
 stopifnot(nrow(qb_upcoming) == nrow(qb_upcoming_deals))
 saveRDS(qb_upcoming, "app/data/qb_upcoming.rds")
+
+# ----- OL -----
+source("03b_ol_ratings.R") # madden_ratings and av_stats
+source("R/ol_feature_helpers.R")
+
+raw_ol <- label_ol(raw)
+ol_upcoming_deals <- upcoming_deals(raw_ol, "OL")
+
+# Today's market for each group: LT, RT and interior
+ol_groups <- raw |>
+  mutate(position = if_else(position %in% c("LG", "C", "RG"), "IOL", position))
+
+ol_market_next <- bind_rows(lapply(c("LT", "RT", "IOL"), \ (g)
+                                   market_next(ol_groups, g, current_season) |>
+                                     mutate(spot_group = g)))
+
+# No 2026 AV yet, so reuse each player's 2025 AV
+av_now <- av_stats |>
+  filter(season == 2025) |>
+  mutate(season = 2026) |>
+  bind_rows(av_stats)
+
+ol_projections <- ol_upcoming_deals |>
+  mutate(year_signed = current_season + 1) |>
+  build_ol_features(snap_stats, av_now, madden_ratings, players, 
+                    ol_market_next) |>
+  rename(games = total_games) |>
+  predict_value_now(readRDS("models/ol_rf_final.rds"),
+                    
+                    readRDS("models/ol_rf_final_market.rds"),
+                    star_cutoff_for("OL")) |>
+  mutate(projected_cap_pct = value_now_pct,
+         projected_m = projected_cap_pct * cap_now)
+
+ol_upcoming <- ol_upcoming_deals |>
+  select(player, gsis_id, spot, year_signed, apy_cap_pct, rookie_deal) |>
+  left_join(current_teams(raw_ol, "OL"), by = "gsis_id") |>
+  left_join(ol_projections |> select(gsis_id, games, projected_cap_pct,
+                                     projected_m), by = "gsis_id") |>
+  mutate(position = "OL")
+
+stopifnot(nrow(ol_upcoming) == nrow(ol_upcoming_deals))
+saveRDS(ol_upcoming, "app/data/ol_upcoming.rds")

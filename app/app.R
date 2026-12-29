@@ -47,7 +47,8 @@ contracts <- bind_rows(readRDS("data/wr_value.rds"),
 upcoming <- bind_rows(readRDS("data/wr_upcoming.rds"),
                       readRDS("data/te_upcoming.rds"),
                       readRDS("data/rb_upcoming.rds"),
-                      readRDS("data/qb_upcoming.rds"))
+                      readRDS("data/qb_upcoming.rds"),
+                      readRDS("data/ol_upcoming.rds"))
 
 cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 
@@ -251,12 +252,13 @@ server <- function(input, output, session) {
   output$fa_table <- renderDT({
     fa_rows() |>
       mutate(
+        pos_label = coalesce(spot, position),
         deal = if_else(rookie_deal, "Rookie", "Veteran"),
         current = round(apy_cap_pct * cap_now, 1),
         projected = round(projected_m, 1),
         proj_pct = round(projected_cap_pct * 100, 1)
       ) |>
-      select(Player = player, Team = current_team, Pos = position, Deal = deal,
+      select(Player = player, Team = current_team, Pos = pos_label, Deal = deal,
              `Current ($M)` = current, `Projected ($M)` = projected,
              `Projected (% of cap)` = proj_pct) |> clean_table()
   })
