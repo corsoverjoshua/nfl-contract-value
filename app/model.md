@@ -19,6 +19,7 @@ comparable due to this correction. Dollar figures use the 2026 cap ($301.2M).
 predict above the highest deals it has seen, so these aren't called overpaid.
 
 - QBs use wider bands: fair ±$4.4M, big ±$9M.
+- OL uses slightly wider bands: fair ±1.8M, big ±3.6M.
 
 ## How deals have aged ("Verdict now")
 
@@ -148,5 +149,35 @@ and Hurts (hurt most of 2026) are hard to read for the model.
 - Near-minimum deals when an old team still pays (Wilson 2024) look like bargains.
 - "Verdict now" is judged against the market at signing, so it only moves when
 the player's play changes. 
+
+## Offensive line
+**Inputs:** snaps and games, age, experience, draft round, spot on the line,
+Approximate Value (Pro Football Reference), and Madden block ratings.
+
+**Why Madden?** Linemen have no box score, and real blocking grades are paid data.
+Madden ratings stand in for film grades. They stayed in because they cut the 
+average miss by 8% in testing.
+
+**Model:** one hybrid model for all five spots. Deals at 2% of the cap and up are
+priced against the market for LT, RT, or interior line.
+
+**Accuracy:** trained on deals through 2023, tested on 2024 and on.
+
+| Model | Average miss |
+|---|---|
+| Position average (baseline) | $4.6M |
+| Snaps + Approximate Value | $2.0M |
+| + Madden block ratings | $1.9M |
+| Final model (+ market adjustment) | $1.8M |
+
+**Watch out for:**
+- The best linemen come out around $4M too low.
+- No injury data, so missed games look like decline.
+- Aging veterans on short deals often look like bargains.
+- Spots come from Over the Cap and may not match where a player lines up now.
+- 2026 Approximate Value is not out yet, so "Verdict now" reuses 2025.
+
+Madden ratings and Approximate Value comes from theedgepredictor/nfl-madden-data
+on GitHub.
 
 *Data as of December 2026. Contracts and stats refresh from nflverse.*
