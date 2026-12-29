@@ -12,6 +12,10 @@ the most underpaid to most overpaid, so I can find good steals.
 Free public data from nflverse (`nflreadr`): OverTheCap contracts, player
 season stats, and player birth dates.
 
+Lineman ratings and Approximate Value come from 
+github.com/theedgepredictor/nfl-madden-data (Madden Launch ratings and Pro
+Football Reference). Raw files are not included.
+
 ## Data decisions
 - Target: `apy_cap_pct` (average pay per year as a share of the salary cap)
 contracts from different years are comparable as the salary cap grows
@@ -21,22 +25,23 @@ contracts from different years are comparable as the salary cap grows
 leakage
 - Stats are not filtered by position because the stats data gives a player one
 position label for his whole career (dropped players like Cordarrelle Patterson)
-- Version 1 is limited to WR (TE, RB and QB added later), and drops contracts with 
-no stats in past 2 season they are mostly minimum salary anyway.
+- Version 1 is limited to WR (TE, RB, QB and OL added later), and drops contracts 
+with no stats in past 2 season they are mostly minimum salary anyway.
 - One contract per player per year (Largest), since a lot of depth guys are
 signed and cut a lot. this cut the contract count in half.
 - Features use the two seasons before signing, as per-game rates, so missed
 games don't project bad play.
 - Undrafted players get draft round 8 and 'undrafted' flag
 - Traded and waiver players are listed by OTC under every team ("NYG/CLE").
-The app uses the signing team and 26 waiver-claim contracts done by hand on
-Over the Cap across 4 positions.
+The app uses the signing team and 36 waiver-claim contracts done by hand on
+Over the Cap across 5 positions.
 - OTC years counts only new years on extensions, so the end is the last real
 season in the cap history, void years are excluded. Used Davante Adams to spot
 check this. 
 - Feature building is one shared function (`R/feature_helpers.R`) used for both
 training and projection, so new players get exactly the same features. Verified
-identical to the original code with `all.equal`.
+identical to the original code with `all.equal`. OL has its own in 
+R/ol_feature_helpers.R, since linemen don't have a box score.
 - `06` stops with an error if any contract still lists more than one team, since
 OTC can edit old records when it refreshes.
 - The 11 position groups broken down, grouped some into O-line, special teams, 
@@ -117,6 +122,9 @@ trained on veteran contracts, so they are less certain.
 - QBs released while their old team still owes them money can sign for the
 minimum, so they look like huge bargains (Russell Wilson 2024).
 - Running QBs can still be priced too low (Lamar Jackson 2023: $42M over).
+- OL ratings are opinions, not film grades. AV for 2025 is an estimate, and 2026
+AV is not out yet, so "Verdict now" reuses 2025.
+- Top lineman are still predicted around $4M too low.
 
 ## Future Improvements
 - Use snap counts instead of games, so partial games don't pull down per-game
@@ -175,6 +183,7 @@ deal with the player's last two seasons, blended with the at signing value by
 games played (games / (games + 17)), so one injured or bad year doesn't swing
 it too far. The profile card shows "At signing" vs "now". `10_value_now.R` does
 this for every position with one `value_now()` call (`R/value_now_helpers.R`).
+OL has its own section.
 - Team cap shows 2026 or 2027. Bars come from each player's cap hit that season.
 The summary (active, dead money, cap space) is hand copied from Over the Cap team
 table. 2027 uses OTC projected $327M cap.
@@ -203,6 +212,7 @@ testing (a feature stays if it improves the test score).
 | TE | 843 | Forest, receiving + snap share | 0.0042 (~$1.3M) | 60% better |
 | RB | 967 | Forest, receiving + rushing | 0.0031 (~$0.9M) | 64% better |
 | QB | 547 | Hybrid: regular + market-relative forest, passing + rushing | 0.0146 (~$4.4M) | 64% better |
+| OL | 2,090 | Hybrid: snaps + AV + Madden block ratings | 0.0059 (~$1.8M) | 61% better |
 
 - TE: snap share stands in for blocking (no free blocking stats) and improved
 the model by around 6%.
@@ -212,8 +222,16 @@ touches per game already show workhorse or a committee back. Explosive run rate
 - QB: rushing was close to a tie on the 2024+ test (only 16 starter deals), but
 on all 547 deals, using predictions from trees that never saw the deal, it cut 
 the average miss from $4.3M to $4.1M and on starters from $11.7M to $10.8M.
-- The market adjustment only helps WRs and QBs. The markets jumped and stayed up.
-The RB market fell in 2023 and the TE market stayed the same.
+- OL: lineman have no box score stats and film grades are not free, so Madden
+run and pass block ratings stand in for them. Before the market step, adding
+them cut the average miss from $2.0M to $1.9M, which is 8%.
+- OL is one model for all five positions. Pay is compared to the market for left
+tackle, right tackle or interior (C, LG, RG), since a good LT is around 77% more
+than a good RT deal. 
+- Only ratings released before the season leading up to the deal are used so a
+contract can't affect its own rating.
+- The market adjustment only helps WRs, QBs and OL. The markets jumped and 
+stayed up. The RB market fell in 2023 and the TE market stayed the same.
 - Top of market: a deal paying at or above the prior top-5 average for the 
 position is labeled "Top of market" instead of overpaid. A random forest can't 
 predict above the biggest deals it has seen, so stars would always look overpaid.
