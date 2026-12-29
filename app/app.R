@@ -27,14 +27,20 @@ verdict_from_gap <- function(gap, top = FALSE, fair = 1.4, big = 3) {
 rookie_deals <- bind_rows(readRDS("data/wr_rookie_deals.rds"),
                           readRDS("data/te_rookie_deals.rds"),
                           readRDS("data/rb_rookie_deals.rds"),
-                          readRDS("data/qb_rookie_deals.rds"))
+                          readRDS("data/qb_rookie_deals.rds"),
+                          readRDS("data/ol_rookie_deals.rds"))
 
 contracts <- bind_rows(readRDS("data/wr_value.rds"),
                        readRDS("data/te_value.rds"),
                        readRDS("data/rb_value.rds"),
-                       readRDS("data/qb_value.rds")) |>
-  mutate(fair = if_else(position == "QB", 4.4, 1.4),
-         big = if_else(position == "QB", 9, 3),
+                       readRDS("data/qb_value.rds"),
+                       readRDS("data/ol_value.rds")) |>
+  mutate(fair = case_when(position == "QB" ~ 4.4, 
+                          position == "OL" ~ 1.8,
+                          TRUE ~ 1.4),
+         big = case_when(position == "QB" ~ 9, 
+                         position == "OL" ~ 3.6,
+                         TRUE ~ 3),
          verdict = verdict_from_gap(value_gap_m, top_market, fair, big)) |>
   bind_rows(rookie_deals)
 
@@ -48,7 +54,8 @@ cap_now <- 301.2 # projections and pay are shown at the 2026 cap
 value_now <- bind_rows(readRDS("data/wr_value_now.rds"),
                        readRDS("data/te_value_now.rds"),
                        readRDS("data/rb_value_now.rds"),
-                       readRDS("data/qb_value_now.rds"))
+                       readRDS("data/qb_value_now.rds"),
+                       readRDS("data/ol_value_now.rds"))
 
 contracts <- contracts |>
   left_join(value_now, by = "gsis_id") |>
@@ -74,12 +81,13 @@ show_table <- function(df) {
       through = as.character(through),
       paid_m = round(apy_cap_pct * cap_now, 1),
       model_m = round(apy_cap_pct * cap_now - value_gap_m, 1),
-      gap_now_m = round(gap_now_m, 1)
+      gap_now_m = round(gap_now_m, 1),
+      pos_label = coalesce(spot, position)
     ) |>
     select(
       Player = player,
       Team = team,
-      Pos = position,
+      Pos = pos_label,
       Signed = (year_signed),
       Through = (through),
       `Paid ($M/yr)` = paid_m,
@@ -353,7 +361,7 @@ server <- function(input, output, session) {
                  verdict_now, `Gap now ($M)` = round(gap_now_m, 1))
     
     # Only positions with a model get verdict and clickable profile
-    has_model <- cap_group() %in% contracts$position
+    has_model <- cap_group() %in% c(contracts$position, "O-line")
     if (!has_model) players <- select(players, Player, Pos, `Cap hit ($M)`)
     clean_table(players, selection = if (has_model) "single" else "none")
   })
